@@ -4,6 +4,8 @@
 // postMessage del propio reproductor de YouTube (el mismo que usa su IFrame API).
 // No se carga ningún script de youtube.com: así funciona aunque ese dominio esté bloqueado.
 
+import { sonar, cintaGirando } from './sonido.js?v=1';
+
 const ORIGEN_YT = 'https://www.youtube-nocookie.com';
 const SEGUNDOS_EXPLORAR = 15;
 const ESPERA_CARGA_MS = 15000;
@@ -64,6 +66,7 @@ const e = {
   inicioExplorar: 0,
   volumen: leerVolumen(),
   arrastrandoBarra: false,
+  cintaPendiente: false,    // true desde que se inserta un casete hasta que su primera canción suena: solo entonces gira la cinta
 };
 
 const depurar = (...a) => { if (DEPURAR) console.debug('[estudio-fm]', ...a); };
@@ -226,6 +229,8 @@ function pintar() {
   const sonando = e.fase === 'reproduciendo';
   document.body.dataset.sonando = sonando ? 'si' : 'no';
   el.pantalla.dataset.fase = e.fase;
+  if (e.fase === 'reproduciendo' || e.fase === 'error') e.cintaPendiente = false;
+  cintaGirando(e.cintaPendiente && e.fase === 'cargando');   // la cinta gira solo en la primera carga tras insertar un casete
 
   if (c) {
     el.lcdFreq.textContent = freqTexto(c);
@@ -647,6 +652,7 @@ function colocarCarrusel() {
 function abrirEstante() {
   if (e.insertando || e.abierto) return;
   e.abierto = true;
+  sonar('eject');
   e.foco = e.puesto;
   pintarEstante();
   el.estante.inert = false;
@@ -657,9 +663,10 @@ function abrirEstante() {
   el.btnInsertar.focus({ preventScroll: true });
 }
 
-function cerrarEstante() {
+function cerrarEstante({ sonido = true } = {}) {
   if (!e.abierto) return;
   e.abierto = false;
+  if (sonido) sonar('tapa-cerrar');
   const devolverFoco = el.estante.contains(document.activeElement);
   el.estante.inert = true;
   el.centro.inert = false; el.lateral.inert = false;
@@ -670,6 +677,7 @@ function cerrarEstante() {
 }
 
 function moverFoco(delta) {
+  sonar('casete-pasar', { unico: true });
   e.foco = (e.foco + delta + e.casetes.length) % e.casetes.length;
   colocarCarrusel();
 }
@@ -702,14 +710,19 @@ async function insertar(indice, pista) {
   e.insertando = true;
   try {
     const cambia = indice !== e.puesto;
+    if (cambia || pista != null) e.cintaPendiente = true;
     let limpiar = null;
+    const inicio = performance.now();
+    const duracion = cambia ? sonar('insertar') : 0;   // el casete entra durante el vuelo
     if (cambia && !reducido) limpiar = await volarCasete(indice);
     if (cambia) {
       ponerCasete(indice, { animar: true });
       sintonizar(estacionInicial(casetePuesto()), { reproducir: false, sinBarrido: true });
     }
     limpiar?.();
-    cerrarEstante();
+    // La tapa suena cuando termina el sonido de insertar, no encima de él.
+    if (cambia) sonar('tapa-cerrar', { cuando: Math.max(0, duracion - 0.1 - (performance.now() - inicio) / 1000) });
+    cerrarEstante({ sonido: !cambia });
     if (pista != null) {
       const s = e.canciones[pista];
       if (s) { e.fallidas.delete(s.id); sintonizar(pista); }
@@ -873,15 +886,19 @@ function enlazarDial() {
 
 // ── Eventos ─────────────────────────────────────────────────────────────────
 
+// Las teclas del panel suenan todas igual; al soltar un botón trabado el click es más corto y agudo.
+const tecla = (fn) => (...args) => { sonar('tecla'); fn(...args); };
+const trabar = (encendido) => sonar('tecla', encendido ? {} : { tono: 1.18, volumen: 0.7 });
+
 function enlazar() {
   const fueArrastre = enlazarDial();
-  el.btnPlay.addEventListener('click', alternar);
-  el.pantalla.addEventListener('click', alternar);
-  el.btnSiguiente.addEventListener('click', siguiente);
-  el.btnAnterior.addEventListener('click', anterior);
-  el.btnBuscar.addEventListener('click', () => { e.buscar = !e.buscar; e.bolsa = []; memoria.guardar('buscar', e.buscar); pintar(); });
-  el.btnRepetir.addEventListener('click', () => { e.repetir = !e.repetir; memoria.guardar('repetir', e.repetir); pintar(); });
-  el.btnExplorar.addEventListener('click', alternarExplorar);
+  el.btnPlay.addEventListener('click', tecla(alternar));
+  el.pantalla.addEventListener('click', tecla(alternar));
+  el.btnSiguiente.addEventListener('click', tecla(siguiente));
+  el.btnAnterior.addEventListener('click', tecla(anterior));
+  el.btnBuscar.addEventListener('click', () => { e.buscar = !e.buscar; trabar(e.buscar); e.bolsa = []; memoria.guardar('buscar', e.buscar); pintar(); });
+  el.btnRepetir.addEventListener('click', () => { e.repetir = !e.repetir; trabar(e.repetir); memoria.guardar('repetir', e.repetir); pintar(); });
+  el.btnExplorar.addEventListener('click', () => { alternarExplorar(); trabar(e.explorar); });
   el.btnEject.addEventListener('click', () => (e.abierto ? cerrarEstante() : abrirEstante()));
   el.casAnt.addEventListener('click', () => moverFoco(-1));
   el.casSig.addEventListener('click', () => moverFoco(+1));
@@ -889,7 +906,7 @@ function enlazar() {
   el.escenario.addEventListener('click', (ev) => {
     const c = ev.target.closest('.cas'); if (!c) return;
     const i = Number(c.dataset.i);
-    if (i === e.foco) insertar(i); else { e.foco = i; colocarCarrusel(); }
+    if (i === e.foco) insertar(i); else { sonar('casete-pasar', { unico: true }); e.foco = i; colocarCarrusel(); }
   });
   el.pistas.addEventListener('click', (ev) => { const p = ev.target.closest('.pista'); if (p) insertar(e.foco, Number(p.dataset.i)); });
 
@@ -913,11 +930,11 @@ function enlazar() {
       return;
     }
     const enBarra = ev.target === el.barra;   // con la barra enfocada, ← → mueven la canción y no la estación
-    if (ev.key === 'ArrowLeft' && !enBarra) { ev.preventDefault(); sintonizarVecina(-1); }
-    else if (ev.key === 'ArrowRight' && !enBarra) { ev.preventDefault(); sintonizarVecina(+1); }
+    if (ev.key === 'ArrowLeft' && !enBarra) { ev.preventDefault(); sonar('tecla'); sintonizarVecina(-1); }
+    else if (ev.key === 'ArrowRight' && !enBarra) { ev.preventDefault(); sonar('tecla'); sintonizarVecina(+1); }
     else if (ev.key === 'ArrowUp') { ev.preventDefault(); cambiarVolumen(+5); }
     else if (ev.key === 'ArrowDown') { ev.preventDefault(); cambiarVolumen(-5); }
-    else if (ev.key === ' ' && !ev.target.closest('button')) { ev.preventDefault(); alternar(); }
+    else if (ev.key === ' ' && !ev.target.closest('button')) { ev.preventDefault(); sonar('tecla'); alternar(); }
   });
 
   addEventListener('resize', ajustarEscala);
