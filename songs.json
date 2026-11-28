@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-11-16T21:10:33.473Z",
+  "actualizado": "2026-11-28T02:29:53.778Z",
   "grupos": [
     {
       "nombre": "General",
@@ -24,19 +24,17 @@
     {
       "nombre": "Naruto",
       "paso": 1.2
+    },
+    {
+      "nombre": "Focus",
+      "paso": 1.2
+    },
+    {
+      "nombre": "Yakuza",
+      "paso": 1.2
     }
   ],
   "canciones": [
-    {
-      "id": "GlmwkPdkaN4",
-      "grupo": "General",
-      "freq": 88.1,
-      "titulo": "You are creating something no one can imagine | The Imitation Game Soundtrack",
-      "corto": "The Imitation Game",
-      "canal": "MUNDI OPUS",
-      "duracion": 3671,
-      "envivo": false
-    },
     {
       "id": "DQZvySSvZLU",
       "grupo": "General",
@@ -45,16 +43,6 @@
       "corto": "Beethoven Virus",
       "canal": "Second Blood",
       "duracion": 756,
-      "envivo": false
-    },
-    {
-      "id": "5i0Z0E5yaYI",
-      "grupo": "General",
-      "freq": 90.5,
-      "titulo": "Work Music For Concentration and Focus — Noir Chillstep Playlist",
-      "corto": "Noir Chillstep",
-      "canal": "Chill Music Lab",
-      "duracion": 3347,
       "envivo": false
     },
     {
@@ -98,16 +86,6 @@
       "envivo": false
     },
     {
-      "id": "w_kGSmMNH90",
-      "grupo": "General",
-      "freq": 96.5,
-      "titulo": "Yakuza 0 OST -Twin Dragons Full Version (Shibusawa Theme)",
-      "corto": "Yakuza 0 OST -Twin…",
-      "canal": "Jack Okami",
-      "duracion": 337,
-      "envivo": false
-    },
-    {
       "id": "sZQy4jvtM1M",
       "grupo": "General",
       "freq": 97.7,
@@ -138,16 +116,6 @@
       "envivo": true
     },
     {
-      "id": "K4m5X23KP1Q",
-      "grupo": "General",
-      "freq": 101.3,
-      "titulo": "Menu Theme (1 Hour version) - Naruto Shippuden: Ultimate Ninja Storm 3",
-      "corto": "Naruto · Menu",
-      "canal": "Lord BlackNar",
-      "duracion": 3676,
-      "envivo": false
-    },
-    {
       "id": "FNSPlshRE_k",
       "grupo": "General",
       "freq": 102.5,
@@ -155,36 +123,6 @@
       "corto": "Alice",
       "canal": "slowbreeze",
       "duracion": 1892,
-      "envivo": false
-    },
-    {
-      "id": "LQrKQVAQ_Q4",
-      "grupo": "General",
-      "freq": 103.7,
-      "titulo": "You Are the Only One Who Can Do This | Project Hail Mary Soundtrack",
-      "corto": "Project Hail Mary",
-      "canal": "Cinematic Focus",
-      "duracion": 3600,
-      "envivo": false
-    },
-    {
-      "id": "K7R_xQUiZvg",
-      "grupo": "General",
-      "freq": 104.9,
-      "titulo": "Yakuza 0 OST - Kuze Theme Full Version (Pledge of Demon Extended)",
-      "corto": "Kuze Theme",
-      "canal": "Jack Okami",
-      "duracion": 480,
-      "envivo": false
-    },
-    {
-      "id": "dd4IvEflAtA",
-      "grupo": "General",
-      "freq": 106.1,
-      "titulo": "YUJIRO HANMA | TEKKEN 8 | Extended Remix [Unofficial Visualizer]",
-      "corto": "Yujiro Hanma",
-      "canal": "bsprod",
-      "duracion": 530,
       "envivo": false
     },
     {
@@ -638,6 +576,26 @@
       "envivo": false
     },
     {
+      "id": "TOrp-dXKLiM",
+      "grupo": "Fire Emblem",
+      "freq": 95.3,
+      "titulo": "Fire Emblem - Blue Skies and a Battle / Between Heaven and Earth (Rain/Thunder/Inferno/Embers)",
+      "corto": "Blue Skies and a Battle",
+      "canal": "Devon Chau",
+      "duracion": 1082,
+      "envivo": false
+    },
+    {
+      "id": "u4kd_d1IwGs",
+      "grupo": "Fire Emblem",
+      "freq": 96.5,
+      "titulo": "Fire Emblem Three Houses Fódlan Winds (Rain)",
+      "corto": "Fódlan Winds",
+      "canal": "Ashen Wolf",
+      "duracion": 300,
+      "envivo": false
+    },
+    {
       "id": "-S8KyKEX5vc",
       "grupo": "Phonk",
       "freq": 88.1,
@@ -805,6 +763,146 @@
       "corto": "Storm 3 · Personajes",
       "canal": "SpyroulGaming",
       "duracion": 236,
+      "envivo": false
+    },
+    {
+      "id": "LVbUNRwpXzw",
+      "grupo": "Focus",
+      "freq": 88.1,
+      "titulo": "Focus Music for Deep Work — Tony Stark's Concentration Mix",
+      "corto": "Tony Stark · Deep Work",
+      "canal": "Chill Music Lab",
+      "duracion": 2090,
+      "envivo": false
+    },
+    {
+      "id": "4MFOBeUCPkw",
+      "grupo": "Focus",
+      "freq": 89.3,
+      "titulo": "Enter Limitless Mode — Deep Focus Music | No AI Music",
+      "corto": "Limitless Mode",
+      "canal": "Chill Music Lab",
+      "duracion": 3426,
+      "envivo": false
+    },
+    {
+      "id": "eUAd5f936Yg",
+      "grupo": "Focus",
+      "freq": 90.5,
+      "titulo": "Think like Tony Stark — Music for Inventors",
+      "corto": "Tony Stark · Inventors",
+      "canal": "Chill Music Lab",
+      "duracion": 3699,
+      "envivo": false
+    },
+    {
+      "id": "WerCpkTJQTM",
+      "grupo": "Focus",
+      "freq": 91.7,
+      "titulo": "Get Things Done Without the Stress — Chill Music for Work | No AI Music",
+      "corto": "Get Things Done",
+      "canal": "Chill Music Lab",
+      "duracion": 3191,
+      "envivo": false
+    },
+    {
+      "id": "ufFxEDjDnEc",
+      "grupo": "Focus",
+      "freq": 92.9,
+      "titulo": "Study 1 hour with Light Yagami [Study, work] (Rain + Death Note OST)",
+      "corto": "Light Yagami",
+      "canal": "Ailuictp",
+      "duracion": 3655,
+      "envivo": false
+    },
+    {
+      "id": "MmqhDV6Jn5o",
+      "grupo": "Focus",
+      "freq": 94.1,
+      "titulo": "1 Hour Mentalist Soundtrack Suite for Study and Motivation (by Avalyn)",
+      "corto": "The Mentalist",
+      "canal": "Anya & Avalyn",
+      "duracion": 3758,
+      "envivo": false
+    },
+    {
+      "id": "GlmwkPdkaN4",
+      "grupo": "Focus",
+      "freq": 95.3,
+      "titulo": "You are creating something no one can imagine | The Imitation Game Soundtrack",
+      "corto": "The Imitation Game",
+      "canal": "MUNDI OPUS",
+      "duracion": 3671,
+      "envivo": false
+    },
+    {
+      "id": "LQrKQVAQ_Q4",
+      "grupo": "Focus",
+      "freq": 96.5,
+      "titulo": "You Are the Only One Who Can Do This | Project Hail Mary Soundtrack",
+      "corto": "Project Hail Mary",
+      "canal": "Cinematic Focus",
+      "duracion": 3600,
+      "envivo": false
+    },
+    {
+      "id": "5i0Z0E5yaYI",
+      "grupo": "Focus",
+      "freq": 97.7,
+      "titulo": "Think Like Sherlock — Deep Focus Music | No AI Music",
+      "corto": "Sherlock",
+      "canal": "Chill Music Lab",
+      "duracion": 3347,
+      "envivo": false
+    },
+    {
+      "id": "7X3GbpH5eRE",
+      "grupo": "Yakuza",
+      "freq": 88.1,
+      "titulo": "Yakuza Kiwami 2 OST - Update With Gunfire (EXTENDED) Kei Ibuchi Theme (龍が如く 極2 飯渕圭)",
+      "corto": "Kei Ibuchi Theme",
+      "canal": "Jack Okami",
+      "duracion": 572,
+      "envivo": false
+    },
+    {
+      "id": "dWpIpyDmJFo",
+      "grupo": "Yakuza",
+      "freq": 89.3,
+      "titulo": "Ryu Ga Gotoku 0/Yakuza0 - Two Dragons [Rising Mix]【龍が如く0】",
+      "corto": "Two Dragons",
+      "canal": "DDSamurai",
+      "duracion": 510,
+      "envivo": false
+    },
+    {
+      "id": "90zWq5r7zc8",
+      "grupo": "Yakuza",
+      "freq": 90.5,
+      "titulo": "Yakuza: Like a Dragon OST - Receive You the Hyperactive",
+      "corto": "Receive You",
+      "canal": "Like a Maid Dragon",
+      "duracion": 283,
+      "envivo": false
+    },
+    {
+      "id": "GwHUaJC378A",
+      "grupo": "Yakuza",
+      "freq": 91.7,
+      "titulo": "YUJIRO HANMA ( BAKI ) X SUBSEA LOCKDOWN - Full Extended Remix | TEKKEN 8 Music Video Soundtrack",
+      "corto": "Yujiro × Subsea",
+      "canal": "YellowMotion",
+      "duracion": 851,
+      "envivo": false
+    },
+    {
+      "id": "K7R_xQUiZvg",
+      "grupo": "Yakuza",
+      "freq": 92.9,
+      "titulo": "Yakuza 0 OST - Kuze Theme Full Version (Pledge of Demon Extended)",
+      "corto": "Kuze Theme",
+      "canal": "Jack Okami",
+      "duracion": 480,
       "envivo": false
     }
   ]
