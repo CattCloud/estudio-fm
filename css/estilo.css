@@ -83,6 +83,9 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
   box-shadow: 0 0 0 3px var(--plata-oscuro), 0 10px 24px rgba(21,22,24,.28); }
 .pantalla { position: relative; width: 932px; height: 524px; border-radius: 4px; overflow: hidden; background: #0B0C0E; cursor: pointer; }
 .pantalla iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.pantalla .escena-local { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: none; }
+.pantalla[data-modo="local"] .escena-local { display: block; }
+.pantalla[data-modo="local"] iframe { visibility: hidden; }
 .placa { flex: 1; display: flex; align-items: center; justify-content: center; gap: 18px; }
 .placa h1 { font: italic 900 34px/1 Archivo; letter-spacing: -.01em; }
 .placa .jp { background: var(--negro); color: var(--plata-claro); padding: 6px 9px; border-radius: 3px; font-size: 15px; }

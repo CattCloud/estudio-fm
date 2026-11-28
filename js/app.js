@@ -12,6 +12,10 @@ const ESPERA_CARGA_MS = 15000;
 const PAUSA_ANTES_DE_SALTAR_MS = 1600;
 const DEPURAR = new URLSearchParams(location.search).has('debug');
 
+// Canciones que YouTube no deja incrustar: suenan desde audios/<id>.opus y la pantalla muestra escenas/<id>.mp4 en loop.
+const LOCALES = new Set(['GlmwkPdkaN4', 'LQrKQVAQ_Q4', 'FNSPlshRE_k']);
+const esLocal = (c) => !!c && LOCALES.has(c.id);
+
 const $ = (id) => document.getElementById(id);
 const el = {
   escena: $('escena'), pantalla: $('pantalla'), cubFreq: $('cub-freq'), cubMsg: $('cub-msg'),
@@ -67,7 +71,16 @@ const e = {
   volumen: leerVolumen(),
   arrastrandoBarra: false,
   cintaPendiente: false,    // true desde que se inserta un casete hasta que su primera canción suena: solo entonces gira la cinta
+  local: false,             // ¿la canción cargada suena desde el <audio> local en vez del iframe?
 };
+
+// Un solo <audio> y un solo <video> para toda la sesión (igual que el iframe: cambiar de fuente sigue sonando con la pestaña oculta).
+const audio = new Audio();
+audio.preload = 'auto';
+const escenaLocal = document.createElement('video');
+Object.assign(escenaLocal, { muted: true, loop: true, playsInline: true, preload: 'auto', tabIndex: -1 });
+escenaLocal.className = 'escena-local';
+escenaLocal.setAttribute('aria-hidden', 'true');
 
 const depurar = (...a) => { if (DEPURAR) console.debug('[estudio-fm]', ...a); };
 
@@ -358,7 +371,61 @@ function descargar() {
   e.cambiandoVideo = false;
   e.ultimoEstadoYT = null;
   if (e.iframe) { e.iframe.remove(); e.iframe = null; }
+  pararLocal();
 }
+
+// ── Reproductor local (<audio> + escena en loop) ────────────────────────────
+
+function pararLocal() {
+  e.local = false;
+  el.pantalla.dataset.modo = 'yt';
+  audio.pause(); escenaLocal.pause();
+}
+
+function cargarLocal(c) {
+  clearTimeout(e.temporizadores.carga);
+  if (e.iframe && e.conectado) { ordenar('pauseVideo'); e.cambiandoVideo = false; }   // el iframe queda vivo y en pausa para la próxima de YouTube
+  else if (e.iframe) descargar();
+  const id = ++e.idCarga;
+  e.local = true;
+  el.pantalla.dataset.modo = 'local';
+  if (!escenaLocal.isConnected) el.pantalla.prepend(escenaLocal);
+  e.fase = 'cargando';
+  pintar();
+  escenaLocal.src = `escenas/${c.id}.mp4`;
+  audio.src = `audios/${c.id}.opus`;
+  audio.volume = e.volumen / 100;
+  audio.play().catch((err) => {
+    if (id !== e.idCarga || err.name === 'AbortError') return;
+    if (err.name === 'NotAllowedError') { e.fase = 'pausa'; e.mensaje = 'PULSA PLAY'; pintar(); }   // el navegador no dejó arrancar solo
+  });
+  esperarCarga(id);
+}
+
+const delAudio = () => e.local && audio.src.includes(`/audios/${cancion()?.id}.`);
+audio.addEventListener('playing', () => {
+  if (!delAudio()) return;
+  clearTimeout(e.temporizadores.carga);
+  e.fallosSeguidos = 0;
+  escenaLocal.play().catch(() => { /* la escena es decorado */ });
+  e.fase = 'reproduciendo'; e.mensaje = '';
+  pintar();
+  if (e.explorar) programarExplorar();
+});
+audio.addEventListener('pause', () => {
+  if (!delAudio() || audio.ended || e.fase === 'cargando') return;
+  escenaLocal.pause();
+  clearTimeout(e.temporizadores.explorar);
+  if (e.fase !== 'pausa') { e.fase = 'pausa'; e.mensaje = ''; pintar(); }
+});
+audio.addEventListener('timeupdate', () => { if (delAudio() && !e.arrastrandoBarra) { e.tiempo = audio.currentTime; pintarTiempo(); } });
+const tomarDuracion = () => { if (delAudio() && isFinite(audio.duration) && audio.duration > 0) { e.duracion = audio.duration; pintarTiempo(true); } };
+audio.addEventListener('loadedmetadata', tomarDuracion);
+audio.addEventListener('durationchange', tomarDuracion);
+audio.addEventListener('ended', () => { if (delAudio()) alTerminar(); });
+audio.addEventListener('error', () => { if (delAudio() && e.fase !== 'error') senalPerdida('audio local'); });
+
+const hayReproductor = () => e.local || !!e.iframe;
 
 // Si el reproductor ya está vivo se le cambia el video en lugar de crear otro iframe.
 // Un iframe nuevo en una pestaña oculta no arranca solo; el que ya venía sonando sí sigue con la siguiente canción.
@@ -384,6 +451,8 @@ function esperarCarga(id) {
 
 function cargar(i) {
   const c = e.canciones[i];
+  if (esLocal(c)) return cargarLocal(c);
+  if (e.local) pararLocal();
   if (e.iframe && e.conectado) return cambiarVideo(c);
   descargar();
   const id = e.idCarga;
@@ -427,6 +496,7 @@ addEventListener('message', (ev) => {
   let d; try { d = typeof ev.data === 'string' ? JSON.parse(ev.data) : ev.data; } catch { return; }
   if (!d || d.id !== e.idFrame) return;
   if (!e.conectado) { e.conectado = true; clearInterval(e.temporizadores.saludo); depurar('conectado', d.event); aplicarVolumen(); }
+  if (e.local) return;   // el iframe quedó en pausa detrás: lo que diga no es de la canción actual
 
   switch (d.event) {
     case 'onStateChange': estadoYT(d.info); break;
@@ -500,7 +570,7 @@ function olvidarBloqueo(id) {
 function cargarBloqueos() {
   const vigentes = Object.fromEntries(Object.entries(leerBloqueos()).filter(([, t]) => Date.now() - t < VIGENCIA_BLOQUEO_MS));
   try { localStorage.setItem(CLAVE_BLOQUEOS, JSON.stringify(vigentes)); } catch { /* sin almacenamiento */ }
-  for (const id of Object.keys(vigentes)) e.fallidas.add(id);
+  for (const id of Object.keys(vigentes)) if (!LOCALES.has(id)) e.fallidas.add(id);
 }
 
 function mostrarFalloGlobal(mensaje, detalle) {
@@ -514,7 +584,8 @@ function mostrarFalloGlobal(mensaje, detalle) {
 function senalPerdida(motivo) {
   depurar('sin señal', cancion()?.corto, motivo);
   e.cambiandoVideo = false;
-  if (e.conectado) { clearTimeout(e.temporizadores.carga); e.idCarga++; }   // el reproductor sigue vivo: la cubierta tapa su pantalla de error
+  if (e.local) { clearTimeout(e.temporizadores.carga); e.idCarga++; pararLocal(); }
+  else if (e.conectado) { clearTimeout(e.temporizadores.carga); e.idCarga++; }   // el reproductor sigue vivo: la cubierta tapa su pantalla de error
   else descargar();
   e.fallidas.add(cancion().id);
   e.fallosSeguidos++;
@@ -542,16 +613,16 @@ function alTerminar() {
 
 function reproducir() {
   if (e.actual < 0) return;
-  if (!e.iframe || e.fase === 'listo' || e.fase === 'error') { cancelarSalto(); cargar(e.actual); return; }
-  ordenar('playVideo');
+  if (!hayReproductor() || e.fase === 'listo' || e.fase === 'error') { cancelarSalto(); cargar(e.actual); return; }
+  if (e.local) audio.play().catch(() => {}); else ordenar('playVideo');
 }
 function pausar() {
-  if (!e.iframe) return;
+  if (!hayReproductor()) return;
   detenerExplorar();
-  ordenar('pauseVideo');
+  if (e.local) { audio.pause(); escenaLocal.pause(); } else ordenar('pauseVideo');
   e.fase = 'pausa'; e.mensaje = ''; pintar();
 }
-function alternar() { if (e.fase === 'reproduciendo' || (e.fase === 'cargando' && e.iframe)) pausar(); else reproducir(); }
+function alternar() { if (e.fase === 'reproduciendo' || (e.fase === 'cargando' && hayReproductor())) pausar(); else reproducir(); }
 
 // ── Explorar: 15 s de cada estación ─────────────────────────────────────────
 
@@ -743,7 +814,10 @@ function pintarVolumen() {
   el.perilla.setAttribute('aria-valuetext', `${e.volumen} %`);
 }
 
-function aplicarVolumen() { if (e.iframe && e.conectado) ordenarConArgs('setVolume', [e.volumen]); }
+function aplicarVolumen() {
+  audio.volume = e.volumen / 100;
+  if (e.iframe && e.conectado) ordenarConArgs('setVolume', [e.volumen]);
+}
 
 function ponerVolumen(v) {
   e.volumen = Math.min(100, Math.max(0, Math.round(v)));
@@ -787,17 +861,17 @@ function totalActual() { const c = cancion(); return c && !c.envivo ? (e.duracio
 
 function buscarEn(segundos) {
   const total = totalActual();
-  if (!total || !e.iframe) return;
+  if (!total || !hayReproductor()) return;
   const s = Math.min(Math.max(0, segundos), total - 1);
   e.tiempo = s;
   pintarTiempo(true);
-  ordenarConArgs('seekTo', [s, true]);
+  if (e.local) audio.currentTime = s; else ordenarConArgs('seekTo', [s, true]);
 }
 
 function enlazarBarra() {
   const fraccion = (clientX) => { const r = el.barra.getBoundingClientRect(); return Math.min(Math.max((clientX - r.left) / r.width, 0), 1); };
   el.barra.addEventListener('pointerdown', (ev) => {
-    if (!totalActual() || !e.iframe) return;
+    if (!totalActual() || !hayReproductor()) return;
     e.arrastrandoBarra = true;
     el.barra.setPointerCapture(ev.pointerId); el.barra.focus({ preventScroll: true });
     e.tiempo = fraccion(ev.clientX) * totalActual(); pintarTiempo(true); ev.preventDefault();
@@ -915,7 +989,7 @@ function enlazar() {
     const b = ev.target.closest('.est'); if (!b) return;
     const i = Number(b.dataset.i);
     cerrarEstante();   // tocar el dial con el estante abierto cancela el EJECT
-    if (i === e.actual && e.iframe && e.fase !== 'error') { alternar(); return; }
+    if (i === e.actual && hayReproductor() && e.fase !== 'error') { alternar(); return; }
     e.fallidas.delete(e.canciones[i].id);
     sintonizar(i);
   });
