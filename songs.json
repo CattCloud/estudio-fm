@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-11-28T02:29:53.778Z",
+  "actualizado": "2026-12-07T13:25:12.989Z",
   "grupos": [
     {
       "nombre": "General",
@@ -633,16 +633,6 @@
       "corto": "Tuca Donka",
       "canal": "GANGSTER CITY",
       "duracion": 224,
-      "envivo": false
-    },
-    {
-      "id": "rMNo3MKiNb8",
-      "grupo": "Phonk",
-      "freq": 92.9,
-      "titulo": "TRXVELER - TREINAMENTO DE FORÇA",
-      "corto": "Treinamento de Força",
-      "canal": "EUPHXRIA",
-      "duracion": 126,
       "envivo": false
     },
     {
