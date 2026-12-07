@@ -1,4 +1,4 @@
-// Estudio FM · reglas de songs.json (las que antes vivían en actualizar.mjs), sin interfaz.
+// Estudio FM · reglas de songs.json, sin interfaz.
 //
 //   - Cada casete tiene su dial: la frecuencia de cada canción es 88.1 + paso × n. El paso es 1.2
 //     y baja solo si las canciones no caben hasta 108.0 (23 canciones → 0.9). Nunca sube.

@@ -304,6 +304,14 @@ Barra roja de 4px que cruza la banda, con zona de captura de 14px a cada lado; s
 ### Perilla de volumen
 En un módulo propio bajo la pletina, con el mismo marco negro de 10px y la misma cara clara del dial; la perilla mide 170px y marcas y rótulos van en tinta negra. Falda negra con muescas finas, tapa plateada en degradado vertical (#ECEEF0 → #A9AFB6) y una marca roja que va de la falda a la tapa. Recorrido de 270° (de -135° a +135°) con 11 marcas, rótulos "0" y "10" en los extremos y "VOL n" al centro, en Archivo 800. Se gira arrastrando en vertical (160px = todo el recorrido), con la rueda o con ↑ ↓ (con el estante cerrado); el nivel se guarda en el navegador. Foco: anillo rojo de 3px.
 
+### Grabadora (`admin.html`)
+Segunda superficie del mismo aparato, para gestionar la lista: una casetera doble. Hereda franjas, marcos negros, plata, teclas, LCD, casete y carátula; lo propio vive en `css/admin.css`.
+- **Estante de lomos** (400px): un lomo por casete, con el papel según su nombre, las tres franjas a lo ancho en la base y el borde negro de carcasa. El destino lleva anillo rojo y "EN PLETINA B"; el casete aún sin canciones dice "SIN GRABAR" en mostaza. Con más de 9, los lomos bajan de 62 a 48px y la lista se desplaza.
+- **Pletina A → DUBBING → pletina B:** A es una pantalla de CRT (VT323) que dice SIN SEÑAL, PROBANDO, PRUEBA OK, BLOQUEADO (en #E8B84A) o YA ESTÁ; B muestra el casete destino.
+- **Panel de grabación:** campos de papel #FFFDF8 hundidos con borde negro, LCD chico (frecuencia a 74px) y las teclas GRABAR (punto rojo) y LIMPIAR.
+- **Carátula editable:** las filas muestran mover y borrar al pasar el puntero o con el foco; mover abre una tira negra de teclas dentro de la fila y borrar pide SÍ o NO en la misma fila. Sin modales.
+- **Estados:** guardando = carretes de B girando, tecla enclavada, punto rojo parpadeando y bandera GUARDANDO; error = recuadro rojo junto a la acción que falló; recién grabada = fila en rojo.
+
 ### Movimiento
 Aguja: `left` en 280 ms con `cubic-bezier(.16, 1, .3, 1)` (ease-out exponencial, sin rebote). Nace posicionada en su estación, sin barrido de arranque; mientras se arrastra, sin transición. Otras transiciones: tapa de la pletina .42 s y casete que asoma .3 s con la misma curva, estante .22-.32 s, casetes de la torre .36 s con la misma curva, cambio de dial .42 s, cubierta 250 ms ease-out, columnas al abrir el estante .18 s, piloto 200 ms, hover de botón y tecla .12-.15 s. Carretes: giro lineal de 2.4 s, solo con sonido. `prefers-reduced-motion: reduce` anula las transiciones de aguja, tapa, ranura, estante, torre, columnas, cubierta, banderas del LCD, fila superior y frecuencia, y el giro de los carretes y el fundido del dial (la aguja salta; el casete no vuela).
 
