@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-07T13:25:12.989Z",
+  "actualizado": "2026-12-07T14:17:56.287Z",
   "grupos": [
     {
       "nombre": "General",
@@ -633,6 +633,16 @@
       "corto": "Tuca Donka",
       "canal": "GANGSTER CITY",
       "duracion": 224,
+      "envivo": false
+    },
+    {
+      "id": "YY2BjQ7wv-o",
+      "grupo": "Phonk",
+      "freq": 92.9,
+      "titulo": "X-COOL!",
+      "corto": "X-COOL!",
+      "canal": "tienanh109 - Topic",
+      "duracion": 103,
       "envivo": false
     },
     {
