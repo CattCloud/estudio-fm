@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Estudio FM · Grabadora</title>
+  <meta name="description" content="Grabadora de Estudio FM: agrega, mueve y borra canciones de la lista.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#C3C8CE">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fuentes/archivo-variable.woff2" as="font" type="font/woff2" crossorigin>
+  <!-- El ?v= obliga al navegador a bajar los archivos nuevos: súbelo cada vez que cambies css o js. -->
+  <link rel="stylesheet" href="css/estilo.css?v=6">
+  <link rel="stylesheet" href="css/admin.css?v=8">
+  <script type="module" src="js/admin.js?v=4"></script>
+</head>
+<body>
+
+<svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false">
+  <symbol id="i-volver" viewBox="0 0 24 24"><path d="M18 5v14L6 12z"/></symbol>
+  <symbol id="i-flecha" viewBox="0 0 24 24"><path d="M3 10.5h12V5l7 7-7 7v-5.5H3z"/></symbol>
+  <symbol id="i-mas" viewBox="0 0 24 24"><path d="M10.5 4h3v6.5H20v3h-6.5V20h-3v-6.5H4v-3h6.5z"/></symbol>
+  <symbol id="i-borrar" viewBox="0 0 24 24"><path d="M6.4 4.3 12 9.9l5.6-5.6 2.1 2.1L14.1 12l5.6 5.6-2.1 2.1L12 14.1l-5.6 5.6-2.1-2.1L9.9 12 4.3 6.4z"/></symbol>
+  <symbol id="i-mover" viewBox="0 0 24 24"><path d="M3 6.5h11V3l7 5-7 5V9.5H3z"/><path d="M21 14.5H10V11l-7 5 7 5v-3.5h11z"/></symbol>
+</svg>
+
+<div class="escena" id="escena">
+  <div class="franjas" aria-hidden="true"><i></i><i></i><i></i></div>
+
+  <main class="g-cuerpo">
+    <!-- Estante: un lomo por casete. El elegido es el destino de lo que se grabe. -->
+    <section class="modulo lomos" aria-label="Casetes">
+      <div class="cab"><span>ESTANTE · <span id="n-casetes">0</span></span><span class="gris">CASETES</span></div>
+      <div class="lomos-lista" id="lomos"></div>
+      <div class="nuevo-zona" id="nuevo"></div>
+      <div class="volver"><a class="tecla" href="index.html"><svg class="ico-chico" aria-hidden="true"><use href="#i-volver"/></svg>VOLVER A LA RADIO</a></div>
+    </section>
+
+    <div class="centro-g">
+      <div class="pletinas">
+        <section class="modulo" aria-label="Pletina A, fuente">
+          <div class="cab"><span>PLETINA A · FUENTE</span><span class="gris">PRUEBA</span></div>
+          <div class="pantallita"><div class="p" id="pantalla-a" data-estado="vacio">
+            <div class="sonda" id="sonda" aria-hidden="true"></div>
+            <div class="cubierta-g"><div class="grande" id="a-grande">SIN SEÑAL</div><div class="chica" id="a-chica">PEGA UN ENLACE</div></div>
+          </div></div>
+        </section>
+        <div class="dubbing" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-flecha"/></svg>DUBBING</div>
+        <section class="modulo" aria-label="Pletina B, destino">
+          <div class="cab"><span>PLETINA B · DESTINO</span><span class="gris">LADO A</span></div>
+          <div class="pletina-b"><div id="destino"></div></div>
+        </section>
+      </div>
+
+      <!-- Grabación: pegas el enlace, la pletina A lo prueba y propone el nombre del dial -->
+      <section class="modulo panel" id="panel-grabar" aria-label="Grabación">
+        <div class="campo enlace">
+          <label for="enlace">ENLACE DE YOUTUBE</label>
+          <input id="enlace" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="Pega aquí el enlace del video">
+        </div>
+        <div class="ficha-g">
+          <h3 id="f-titulo">—</h3>
+          <p id="f-canal">LA PRUEBA SACA TÍTULO, CANAL Y DURACIÓN</p>
+        </div>
+        <div class="lcd g-lcd" id="lcd">
+          <div class="lcd-fila"><span id="l-casete">--</span><span id="l-pos">--/--</span></div>
+          <div class="lcd-freq"><span id="l-freq">--.-</span><small>MHz</small></div>
+          <div class="lcd-banderas"><span class="on" id="l-estado">ESPERA</span><span id="l-dur">-:--</span></div>
+        </div>
+        <div class="campo">
+          <label for="corto">NOMBRE EN EL DIAL</label>
+          <input id="corto" type="text" autocomplete="off" spellcheck="false" maxlength="40" placeholder="Se propone al probar el enlace">
+          <p class="ayuda" id="ayuda-corto">Propuesto a partir del título. Cámbialo si quieres.</p>
+        </div>
+        <div class="teclas-g">
+          <button type="button" class="tecla" id="btn-grabar" disabled><i aria-hidden="true"></i><span id="txt-grabar">GRABAR</span></button>
+          <button type="button" class="tecla" id="btn-limpiar">LIMPIAR</button>
+        </div>
+        <p class="linea" id="linea" role="status"></p>
+      </section>
+
+      <!-- Sin token no se puede escribir en el repo: este panel ocupa el lugar de la grabación -->
+      <section class="modulo panel panel-token" id="panel-token" aria-label="Conectar con GitHub" hidden>
+        <div class="campo enlace">
+          <label for="token">TOKEN DE GITHUB</label>
+          <input id="token" type="password" autocomplete="off" spellcheck="false" placeholder="Pega aquí el token del repo estudio-fm">
+        </div>
+        <div class="explica">
+          <p>Sirve solo para escribir en <b>CattCloud/estudio-fm</b>. Se guarda en este navegador y solo viaja a GitHub.</p>
+          <ol>
+            <li>Abre <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com/settings/personal-access-tokens/new</a>.</li>
+            <li>En Repository access elige <b>Only select repositories</b> y marca <b>estudio-fm</b>.</li>
+            <li>En Permissions › Repository, pon <b>Contents</b> en <b>Read and write</b>.</li>
+            <li>Genera el token y pégalo arriba.</li>
+          </ol>
+        </div>
+        <div class="teclas-g"><button type="button" class="tecla" id="btn-conectar"><i aria-hidden="true"></i>CONECTAR</button></div>
+        <p class="linea" id="linea-token" role="status"></p>
+      </section>
+
+      <div class="placa-g"><h1>ESTUDIO FM</h1><span class="jp" lang="ja">ダビング・デッキ</span></div>
+    </div>
+
+    <!-- Carátula del casete elegido: sus canciones, con mover y borrar -->
+    <section class="jcard g" id="jcard" aria-label="Canciones del casete">
+      <h2 id="jc-nombre"></h2>
+      <p class="sub" id="jc-sub"></p>
+      <ol class="pistas-g" id="pistas"></ol>
+      <p class="error-car" id="error-car" role="alert" hidden></p>
+      <p class="pie-jc"><span id="pie-repo">CATTCLOUD/ESTUDIO-FM</span><button type="button" class="texto" id="btn-desconectar" hidden>DESCONECTAR</button></p>
+    </section>
+  </main>
+
+  <p class="solo-lectores" id="estado-sr" role="status"></p>
+</div>
+
+<noscript><p class="sin-js">La grabadora de Estudio FM necesita JavaScript.</p></noscript>
+</body>
+</html>

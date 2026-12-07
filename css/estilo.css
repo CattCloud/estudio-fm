@@ -86,8 +86,11 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 .pantalla .escena-local { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: none; }
 .pantalla[data-modo="local"] .escena-local { display: block; }
 .pantalla[data-modo="local"] iframe { visibility: hidden; }
-.placa { flex: 1; display: flex; align-items: center; justify-content: center; gap: 18px; }
+.placa { position: relative; flex: 1; display: flex; align-items: center; justify-content: center; gap: 18px; }
 .placa h1 { font: italic 900 34px/1 Archivo; letter-spacing: -.01em; }
+.acceso { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); padding: 8px 12px; border-radius: 3px; background: var(--negro); color: var(--plata-claro);
+  font: 800 12px/1 Archivo; letter-spacing: .16em; text-decoration: none; transition: filter .12s; }   /* solo se ve si el navegador ya tiene el token */
+.acceso:hover { filter: brightness(1.25); }
 .placa .jp { background: var(--negro); color: var(--plata-claro); padding: 6px 9px; border-radius: 3px; font-size: 15px; }
 
 /* La cubierta absorbe los clics (nada lleva a YouTube) y tapa lo que YouTube pinta al pausar. */
