@@ -161,6 +161,15 @@ body[data-sonando="si"] .piloto { background: radial-gradient(circle at 35% 30%,
 .aguja::after { content: ""; position: absolute; inset: 0 -20px; }   /* zona para agarrarla con el dedo */
 .aguja.arrastrando { transition: none; }
 
+/* ── Registro de segundo plano (temporal) ──────────── */
+.ver-registro { min-width: 44px; min-height: 48px; margin-block: -8px; position: relative; z-index: 1; font: 800 11px/1 Archivo; letter-spacing: .16em; color: var(--gris); }
+.registro { width: 100%; max-width: 480px; height: 86dvh; margin: auto auto 0; padding: 10px; border: 0; border-radius: 10px 10px 0 0; background: var(--plata); color: var(--negro); }
+.registro[open] { display: flex; flex-direction: column; gap: 10px; }
+.registro::backdrop { background: rgba(21,22,24,.55); }
+.registro pre { flex: 1; min-height: 0; overflow: auto; padding: 8px; border-radius: 6px; background: var(--lcd); color: var(--lcd-tinta); font: 400 15px/1.25 VT323, monospace; white-space: pre-wrap; }
+.registro .estuche { grid-template-columns: 1fr 1fr; }
+.registro .tecla { height: 52px; }
+
 /* ── Pantalla de casetes ───────────────────────────── */
 .casetes { position: fixed; inset: 0; z-index: 10; display: flex; flex-direction: column; max-width: 480px; margin-inline: auto;
   padding-top: env(safe-area-inset-top); background: linear-gradient(180deg, var(--plata-claro), var(--plata) 45%, var(--plata-fondo));

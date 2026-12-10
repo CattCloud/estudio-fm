@@ -5,6 +5,7 @@
 
 import { sonar } from './sonido.js?v=1';
 import { casete } from './casete.js?v=1';
+import { iniciarSegundoPlano, alPintar } from './segundo-plano.js?v=1';
 import {
   e, conectar, cargarLista, caseteDeArranque, estacionDeArranque, elegirCasete, estacionInicial,
   cancion, n, casetePuesto, falla, formato, dosDigitos, freqTexto, duracionTexto, rangoTexto, progresoCinta,
@@ -183,6 +184,7 @@ function pintar() {
   pintarTiempo(true);
   quiereDespierta = sonando || e.fase === 'cargando';
   ajustarCandado();
+  alPintar();
 }
 
 let ultimoSegundoPintado = -1;
@@ -504,6 +506,7 @@ function enlazar() {
 async function iniciar() {
   history.replaceState(null, '');   // por si se recargó con los casetes abiertos
   conectar({ pantalla: el.pantalla, pintar, pintarTiempo, anunciar, alSintonizar: moverAguja });
+  iniciarSegundoPlano();
   enlazar();
   try {
     await cargarLista();
