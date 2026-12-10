@@ -1,19 +1,17 @@
 // Estudio FM · grabadora (admin.html)
-// Agrega, mueve y borra canciones y crea casetes. Cada acción es un commit de songs.json en el repo (js/github.js).
-// La pletina A prueba el enlace en un iframe de youtube-nocookie, sin sonido, con el mismo protocolo postMessage de la radio:
-// de ahí salen título, canal y duración, y se comprueba que YouTube lo deja incrustar.
+// Agrega, mueve y borra canciones y crea casetes. Cada acción es un commit de songs.json en el repo.
+// La lectura, los cambios y la prueba del enlace viven en grabadora.js, que comparte con la grabadora del celular.
 
 import { casete, papelDe } from './casete.js?v=1';
 import * as L from './lista.js?v=1';
 import * as GH from './github.js?v=1';
+import * as G from './grabadora.js?v=1';
+import { qrcode } from './qrcode.js?v=1';
 
 const $ = (id) => document.getElementById(id);
 const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-const ORIGEN_YT = 'https://www.youtube-nocookie.com';
-const ESPERA_SONDA_MS = 15000;      // sin respuesta del reproductor
-const ESPERA_DURACION_MS = 3000;    // después de empezar a sonar: si no llega duración, es una transmisión en vivo
-const CLAVE_BLOQUEOS = 'estudiofm.bloqueados';
-const VIGENCIA_BLOQUEO_MS = 14 * 24 * 3600 * 1000;
+const URL_MOVIL = 'https://cattcloud.github.io/estudio-fm/admin-movil.html';
+const VIGENCIA_QR_MS = 60000;       // el QR lleva el token: no se queda en pantalla
 
 const s = {
   token: GH.leerToken(),
@@ -46,15 +44,6 @@ const recorta = (t, max) => (t.length > max ? `${t.slice(0, max - 1)}…` : t);
 function normalizarDestino() {
   const lista = casetes();
   if (!lista.some((c) => c.nombre === s.destino)) s.destino = lista[0]?.nombre ?? null;
-}
-
-// Las que la radio no pudo reproducir en este navegador (los mismos 14 días de la radio).
-function bloqueados() {
-  try {
-    const guardados = JSON.parse(localStorage.getItem(CLAVE_BLOQUEOS) || '{}');
-    const ahora = Date.now();
-    return new Set(Object.entries(guardados).filter(([, t]) => ahora - t < VIGENCIA_BLOQUEO_MS).map(([id]) => id));
-  } catch { return new Set(); }
 }
 
 // ── Pintar ─────────────────────────────────────────────────────────────────
@@ -110,10 +99,11 @@ function pintarCaratula() {
   const c = casetePuesto();
   const lista = $('pistas');
   $('btn-desconectar').hidden = !s.token;
+  $('btn-celular').hidden = !s.token;
   const err = $('error-car');
   err.hidden = !(s.linea.tipo === 'error' && s.linea.donde === 'caratula' && s.token);
   err.textContent = err.hidden ? '' : s.linea.texto;
-  $('pie-repo').textContent = s.token ? 'CATTCLOUD/ESTUDIO-FM · CONECTADO' : 'SOLO LECTURA · SIN TOKEN';
+  $('pie-repo').textContent = s.token ? 'ESTUDIO-FM · CONECTADO' : 'SOLO LECTURA · SIN TOKEN';
   if (!c) { $('jc-nombre').textContent = ''; $('jc-sub').textContent = ''; lista.innerHTML = ''; return; }
   $('jc-nombre').textContent = c.nombre;
   if (c.pendiente) {
@@ -122,7 +112,7 @@ function pintarCaratula() {
     return;
   }
   $('jc-sub').textContent = `${c.canciones.length} estaciones · ${c.canciones[0].freq.toFixed(1)}–${c.canciones.at(-1).freq.toFixed(1)} MHz`;
-  const sinSenal = bloqueados();
+  const sinSenal = G.bloqueados();
   const otros = casetes().filter((x) => !x.pendiente && x.nombre !== c.nombre);
   lista.innerHTML = c.canciones.map((x) => {
     const falla = sinSenal.has(x.id) && !L.LOCALES.has(x.id);
@@ -160,7 +150,6 @@ const TEXTOS_A = {
   sinrespuesta: ['SIN RESPUESTA', 'REVISA EL ENLACE Y PULSA ENTER PARA REINTENTAR'],
   http: ['ABRE POR HTTP', 'USA GITHUB PAGES O UN SERVIDOR LOCAL'],
 };
-const MOTIVOS_BLOQUEO = { auth: 'NO EXISTE, ES PRIVADO O NO SE DEJA INCRUSTAR', 100: 'NO EXISTE O ES PRIVADO', 101: 'YOUTUBE NO DEJA INCRUSTARLO', 150: 'YOUTUBE NO DEJA INCRUSTARLO', 153: 'YOUTUBE NO RECIBIÓ LA DIRECCIÓN DE LA PÁGINA' };
 const ESTADO_LCD = { vacio: 'ESPERA', probando: 'PROBANDO', ok: 'INCRUSTA', invalido: 'ENLACE?', sinrespuesta: 'SIN RESPUESTA', http: 'SIN HTTP', bloqueado: 'BLOQUEADO', repetida: 'REPETIDA' };
 
 function pintarPanel() {
@@ -179,7 +168,7 @@ function pintarPanel() {
   const p = s.prueba;
 
   // Pletina A
-  const [grande, chica] = p.fase === 'bloqueado' ? ['BLOQUEADO', MOTIVOS_BLOQUEO[p.codigo] ?? `ERROR ${p.codigo ?? ''}`.trim()]
+  const [grande, chica] = p.fase === 'bloqueado' ? ['BLOQUEADO', G.motivoBloqueo(p.codigo)]
     : p.fase === 'repetida' ? ['YA ESTÁ', `EN ${p.existente.grupo.toUpperCase()} · ${p.existente.freq.toFixed(1)}`]
     : TEXTOS_A[p.fase];
   $('a-grande').textContent = grande;
@@ -194,7 +183,7 @@ function pintarPanel() {
   const n = c ? c.canciones.length : 0;
   const plan = c ? L.planFrecuencia(s.datos, c.nombre) : null;
   $('l-casete').textContent = c ? recorta(c.nombre.toUpperCase(), 14) : '--';
-  $('l-pos').textContent = c ? `${String(n + 1).padStart(2, '0')}/${String(n + 1).padStart(2, '0')}` : '--/--';
+  $('l-pos').textContent = c ? `${String(G.lugarEnDial(c, plan)).padStart(2, '0')}/${String(n + 1).padStart(2, '0')}` : '--/--';
   $('l-freq').textContent = plan ? plan.freq.toFixed(1) : '--.-';
   $('l-estado').textContent = s.guardando ? 'GUARDANDO' : ESTADO_LCD[p.fase];
   $('l-dur').textContent = ficha ? duracionTexto(ficha) : '-:--';
@@ -231,55 +220,15 @@ function ajustarEscala() {
 
 // ── Pletina A: la prueba del enlace ────────────────────────────────────────
 
-let sonda = null;
-let contadorSonda = 0;
-
-function detenerSonda() {
-  if (!sonda) return;
-  clearInterval(sonda.saludo); clearTimeout(sonda.limite); clearTimeout(sonda.espera);
-  sonda.iframe.remove();
-  sonda = null;
-}
-
-function enviarASonda(mensaje) {
-  try { sonda?.iframe.contentWindow?.postMessage(JSON.stringify(mensaje), ORIGEN_YT); } catch { /* el iframe aún no existe */ }
-}
+const probador = G.crearProbador({ contenedor: $('sonda'), alResolver: cerrarPrueba });
 
 function probar(id) {
-  detenerSonda();
-  const previa = L.buscar(s.datos, id);
-  if (previa) { s.prueba = { fase: 'repetida', id, existente: previa }; pintarPanel(); decir(`Ya está en ${previa.grupo}.`); return; }
-  if (location.protocol === 'file:') { s.prueba = { fase: 'http', id }; pintarPanel(); return; }
-
-  const mia = ++contadorSonda;
-  s.prueba = { fase: 'probando', id };
+  s.prueba = probador.probar(s.datos, id);
   pintarPanel();
-
-  const f = document.createElement('iframe');
-  f.title = 'Prueba del enlace';
-  f.tabIndex = -1;
-  f.allow = 'autoplay; encrypted-media';
-  f.referrerPolicy = 'strict-origin-when-cross-origin';
-  sonda = { token: mia, id, iframe: f, conectado: false, reprodujo: false, titulo: '', canal: '', duracion: 0, saludo: null, limite: null, espera: null };
-  f.addEventListener('load', () => {
-    if (!sonda || sonda.token !== mia) return;
-    let intentos = 0;
-    sonda.saludo = setInterval(() => {
-      if (!sonda || sonda.token !== mia || sonda.conectado || ++intentos > 60) { clearInterval(sonda?.saludo); return; }
-      enviarASonda({ event: 'listening', id: mia, channel: 'widget' });
-    }, 250);
-  });
-  const parametros = new URLSearchParams({
-    autoplay: '1', mute: '1', controls: '0', disablekb: '1', fs: '0', iv_load_policy: '3', rel: '0',
-    modestbranding: '1', playsinline: '1', enablejsapi: '1', cc_load_policy: '0', origin: location.origin,
-  });
-  f.src = `${ORIGEN_YT}/embed/${id}?${parametros}`;
-  $('sonda').replaceChildren(f);
-  sonda.limite = setTimeout(() => { if (sonda?.token === mia) cerrarPrueba({ fase: 'sinrespuesta', id }); }, ESPERA_SONDA_MS);
+  if (s.prueba.fase === 'repetida') decir(`Ya está en ${s.prueba.existente.grupo}.`);
 }
 
 function cerrarPrueba(prueba) {
-  detenerSonda();
   s.prueba = prueba;
   if (prueba.fase === 'ok') {
     $('corto').value = L.cortoDe(prueba.titulo);
@@ -288,50 +237,10 @@ function cerrarPrueba(prueba) {
     $('corto').focus(); $('corto').select();
   } else {
     $('corto').value = '';
-    decir($('a-grande').textContent);
     pintarPanel();
+    decir($('a-grande').textContent);
   }
 }
-
-// El video ya sonó (en silencio) y tenemos título: se cierra la prueba. Sin duración después de unos segundos = en vivo.
-function evaluarSonda(forzar = false) {
-  if (!sonda?.reprodujo) return;
-  if (!(forzar || (sonda.titulo && sonda.duracion > 0))) return;
-  const envivo = !(sonda.duracion > 0);
-  cerrarPrueba({ fase: 'ok', id: sonda.id, titulo: sonda.titulo, canal: sonda.canal, duracion: envivo ? null : Math.round(sonda.duracion), envivo });
-}
-
-function sonoLaSonda() {
-  if (!sonda || sonda.reprodujo) return;
-  sonda.reprodujo = true;
-  const mia = sonda.token;
-  sonda.espera = setTimeout(() => { if (sonda?.token === mia) evaluarSonda(true); }, ESPERA_DURACION_MS);
-  evaluarSonda();
-}
-
-addEventListener('message', (ev) => {
-  if (!sonda || ev.origin !== ORIGEN_YT || ev.source !== sonda.iframe.contentWindow) return;
-  let d; try { d = typeof ev.data === 'string' ? JSON.parse(ev.data) : ev.data; } catch { return; }
-  if (!d || d.id !== sonda.token) return;
-  if (!sonda.conectado) {
-    sonda.conectado = true; clearInterval(sonda.saludo);
-    enviarASonda({ event: 'command', func: 'mute', args: '', id: sonda.token, channel: 'widget' });
-  }
-  if (d.event === 'onError') return cerrarPrueba({ fase: 'bloqueado', id: sonda.id, codigo: d.info });
-  if (d.event === 'onStateChange') { if (d.info === 1) sonoLaSonda(); return; }
-  if (d.event === 'infoDelivery' || d.event === 'initialDelivery') {
-    const info = d.info || {};
-    const v = info.videoData;
-    if (v && (!v.video_id || v.video_id === sonda.id)) {
-      if (v.errorCode) return cerrarPrueba({ fase: 'bloqueado', id: sonda.id, codigo: v.errorCode });
-      if (v.title) sonda.titulo = v.title;
-      if (v.author) sonda.canal = v.author;
-    }
-    if (typeof info.duration === 'number' && info.duration > 0) sonda.duracion = info.duration;
-    if (info.playerState === 1) sonoLaSonda();
-    evaluarSonda();
-  }
-});
 
 // ── Entrada del enlace ─────────────────────────────────────────────────────
 
@@ -341,14 +250,14 @@ function alEnlace(forzar = false) {
   const texto = $('enlace').value.trim();
   if (!texto) return limpiar(false);
   const id = L.idDeVideo(texto);
-  if (!id) { detenerSonda(); s.prueba = { fase: 'invalido' }; $('corto').value = ''; pintarPanel(); return; }
+  if (!id) { probador.detener(); s.prueba = { fase: 'invalido' }; $('corto').value = ''; pintarPanel(); return; }
   if (!forzar && s.prueba.id === id && ['ok', 'probando', 'repetida'].includes(s.prueba.fase)) return;
   $('corto').value = '';
   probar(id);
 }
 
 function limpiar(borrarCampo = true) {
-  detenerSonda();
+  probador.detener();
   s.prueba = { fase: 'vacio' };
   if (borrarCampo) $('enlace').value = '';
   $('corto').value = '';
@@ -358,44 +267,30 @@ function limpiar(borrarCampo = true) {
 
 // ── Cambios en el repo ─────────────────────────────────────────────────────
 
-// Aplica `transformar` a la lista fresca de GitHub y hace el commit. Devuelve true si quedó guardado.
 // `donde` dice dónde se muestra un error: 'panel' (la grabación) o 'caratula' (borrar y mover), junto a la acción que falló.
-async function aplicar(transformar, mensaje, donde = 'panel') {
+async function aplicar(cambio, donde = 'panel') {
   if (s.guardando) return false;
   s.guardando = true;
   s.linea = { texto: 'Guardando en GitHub…', tipo: '' };
   pintarTodo();
-  try {
-    const r = await GH.subir(s.token, transformar, mensaje, L.serializar);
-    s.datos = r.datos;
-    return true;
-  } catch (err) {
-    if (err instanceof GH.ErrorGitHub && err.estado === 401) {
-      GH.borrarToken(); s.token = ''; s.avisoToken = `${err.message} Pega un token nuevo.`;
-    } else {
-      s.linea = { texto: `No se guardó: ${err.message}`, tipo: 'error', donde };
-    }
-    return false;
-  } finally {
-    s.guardando = false;
-  }
+  const r = await G.guardar(s.token, cambio);
+  s.guardando = false;
+  if (r.ok) { s.datos = r.datos; return true; }
+  if (r.sinToken) { s.token = ''; s.avisoToken = r.mensaje; }
+  else s.linea = { texto: r.mensaje, tipo: 'error', donde };
+  return false;
 }
-
-const hora = () => new Date().toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' });
 
 async function grabar() {
   const p = s.prueba;
   const corto = $('corto').value.trim();
   const grupo = s.destino;
   if (p.fase !== 'ok' || !corto || !grupo || s.guardando) return;
-  const ok = await aplicar(
-    (d) => L.agregar(d, { id: p.id, grupo, titulo: p.titulo || corto, corto, canal: p.canal, duracion: p.duracion, envivo: p.envivo }),
-    `Agregar «${corto}» a ${grupo}`, 'panel',
-  );
+  const ok = await aplicar(G.cambioAgregar(p, corto, grupo), 'panel');
   if (ok) {
     s.pendiente = null; s.ultimaId = p.id; s.destino = grupo;
     s.prueba = { fase: 'vacio' }; $('enlace').value = ''; $('corto').value = '';
-    s.linea = { texto: `Grabada en ${grupo} a las ${hora()} · la radio la muestra en 1–2 min`, tipo: 'ok' };
+    s.linea = { texto: `Grabada en ${grupo} a las ${G.hora()} · la radio la muestra en 1–2 min`, tipo: 'ok' };
     decir(`Grabada en ${grupo}.`);
     s.foco = '#enlace';
   } else decir(s.linea.texto);
@@ -405,16 +300,13 @@ async function grabar() {
 async function borrar(id) {
   const x = L.buscar(s.datos, id);
   if (!x) return;
-  const unica = L.casetesDe(s.datos).find((c) => c.nombre === x.grupo)?.canciones.length === 1;
-  const ok = await aplicar((d) => L.borrar(d, id), `Borrar «${x.corto}» de ${x.grupo}`, 'caratula');
+  const unica = G.esUltima(s.datos, x.grupo);
+  const ok = await aplicar(G.cambioBorrar(x), 'caratula');
   s.borrando = null;
   if (ok) {
     s.ultimaId = null;
     normalizarDestino();
-    const notas = [`Borrada: ${x.corto}`];
-    if (unica) notas.push('era la última: el casete se quitó');
-    if (L.LOCALES.has(id)) notas.push(`audios/${id}.opus y escenas/${id}.mp4 siguen en el repo`);
-    s.linea = { texto: `${notas.join(' · ')}.`, tipo: 'ok' };
+    s.linea = { texto: G.textoBorrada(x, unica), tipo: 'ok' };
     decir(`Borrada ${x.corto}.`);
     s.foco = '#lomos .lomo[aria-pressed="true"]';
   } else decir(s.linea.texto);
@@ -424,8 +316,8 @@ async function borrar(id) {
 async function mover(id, destino) {
   const x = L.buscar(s.datos, id);
   if (!x) return;
-  const unica = L.casetesDe(s.datos).find((c) => c.nombre === x.grupo)?.canciones.length === 1;
-  const ok = await aplicar((d) => L.mover(d, id, destino), `Mover «${x.corto}» a ${destino}`, 'caratula');
+  const unica = G.esUltima(s.datos, x.grupo);
+  const ok = await aplicar(G.cambioMover(x, destino), 'caratula');
   s.moviendo = null;
   if (ok) {
     s.ultimaId = null;
@@ -447,9 +339,8 @@ async function conectar() {
   $('btn-conectar').disabled = true;
   linea.textContent = 'Comprobando con GitHub…'; linea.className = 'linea';
   try {
-    const r = await GH.leer(t);
-    GH.guardarToken(t);
-    s.token = t; s.datos = r.datos; s.avisoToken = '';
+    const datos = await G.conectarToken(t);
+    s.token = t; s.datos = datos; s.avisoToken = '';
     s.linea = { texto: 'Conectada con GitHub.', tipo: 'ok' };
     $('token').value = '';
     normalizarDestino();
@@ -470,6 +361,23 @@ async function desconectar() {
   normalizarDestino();
   pintarTodo();
 }
+
+// ── QR para el celular ─────────────────────────────────────────────────────
+// El token va en el fragmento (#rec=…), que no viaja a ningún servidor.
+
+let relojQr = 0;
+function mostrarQr() {
+  const qr = qrcode(0, 'M');
+  qr.addData(`${URL_MOVIL}#rec=${encodeURIComponent(s.token)}`);
+  qr.make();
+  $('qr-dibujo').innerHTML = qr.createSvgTag({ cellSize: 4, margin: 16, scalable: true });
+  $('qr').showModal();
+  clearTimeout(relojQr);
+  relojQr = setTimeout(() => $('qr').close(), VIGENCIA_QR_MS);
+}
+$('qr').addEventListener('close', () => { clearTimeout(relojQr); $('qr-dibujo').replaceChildren(); });
+$('btn-celular').addEventListener('click', mostrarQr);
+$('qr-cerrar').addEventListener('click', () => $('qr').close());
 
 // ── Eventos ────────────────────────────────────────────────────────────────
 
@@ -535,19 +443,9 @@ async function iniciar() {
   ajustarEscala();
   addEventListener('resize', ajustarEscala);
   try {
-    if (s.token) {
-      try {
-        s.datos = (await GH.leer(s.token)).datos;
-      } catch (err) {
-        if ([401, 403, 404].includes(err.estado)) { GH.borrarToken(); s.token = ''; s.avisoToken = `${err.message} Pega un token nuevo.`; }
-        else s.linea = { texto: `No pude leer de GitHub (${err.message}). Muestro la lista publicada.`, tipo: 'error' };
-      }
-    }
-    if (!s.datos) {
-      const r = await fetch('songs.json', { cache: 'no-store' });
-      if (!r.ok) throw new Error(`songs.json respondió ${r.status}`);
-      s.datos = await r.json();
-    }
+    const r = await G.cargarInicial();
+    s.token = r.token; s.datos = r.datos; s.avisoToken = r.avisoToken;
+    if (r.aviso) s.linea = { texto: r.aviso, tipo: 'error' };
   } catch (err) {
     $('jc-nombre').textContent = 'No pude cargar la lista';
     $('jc-sub').textContent = location.protocol === 'file:' ? 'Abre la página con un servidor local' : String(err.message);

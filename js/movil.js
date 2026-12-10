@@ -1,7 +1,7 @@
 // Estudio FM · radio del celular
 //
-// Interfaz para el teléfono en vertical: gestos con el dedo, dial que se arrastra bajo una aguja fija
-// y pantalla de casetes. El reproductor y el estado viven en motor.js, que comparte con la radio de PC.
+// Interfaz para el teléfono en vertical: dial con aguja que se arrastra y pantalla de casetes.
+// El reproductor y el estado viven en motor.js, que comparte con la radio de PC.
 
 import { sonar } from './sonido.js?v=1';
 import { casete } from './casete.js?v=1';
@@ -15,7 +15,7 @@ import {
 const $ = (id) => document.getElementById(id);
 const el = {
   radio: $('radio'), pantalla: $('pantalla'), cubFreq: $('cub-freq'), cubMsg: $('cub-msg'),
-  lcd: $('lcd'), lcdGira: $('lcd-gira'), lcdFreq: $('lcd-freq'), lcdCasete: $('lcd-casete'), lcdPos: $('lcd-pos'), lcdCorto: $('lcd-corto'),
+  lcdFreq: $('lcd-freq'), lcdCasete: $('lcd-casete'), lcdPos: $('lcd-pos'), lcdCorto: $('lcd-corto'),
   fEstado: $('f-estado'), fBuscar: $('f-buscar'), fExplorar: $('f-explorar'), fRepetir: $('f-repetir'),
   titulo: $('titulo'), canal: $('canal'), tActual: $('t-actual'), tTotal: $('t-total'), barra: $('barra'),
   btnAnterior: $('btn-anterior'), btnPlay: $('btn-play'), usoPlay: $('uso-play'), btnSiguiente: $('btn-siguiente'),
@@ -256,42 +256,25 @@ function enlazarBarra() {
 }
 
 // ── Gestos ──────────────────────────────────────────────────────────────────
+// Sobre el video y el LCD no se cambia de estación deslizando: para eso están Anterior y Siguiente.
 
 const DESLIZ_MINIMO = 48;   // px de recorrido para que cuente como deslizar y no como toque
 
-// Llama a lo que corresponda según hacia dónde se deslizó el dedo. `arrastre` recibe el recorrido mientras se mueve.
-function enlazarGesto(zona, { izquierda, derecha, abajo, toque, arrastre }) {
+// Llama a `abajo` si el dedo se deslizó hacia abajo y a `toque` si solo tocó (un deslizamiento no cuenta como toque).
+function enlazarGesto(zona, { abajo, toque }) {
   let inicio = null;
   let deslizo = false;
-  const soltar = () => { inicio = null; arrastre?.(0, false); };
+  const soltar = () => { inicio = null; };
   zona.addEventListener('pointerdown', (ev) => { inicio = { x: ev.clientX, y: ev.clientY, id: ev.pointerId }; deslizo = false; });
-  zona.addEventListener('pointermove', (ev) => {
-    if (inicio?.id !== ev.pointerId) return;
-    const dx = ev.clientX - inicio.x;
-    if (Math.abs(dx) > 8) arrastre?.(dx, true);
-  });
   zona.addEventListener('pointerup', (ev) => {
     if (inicio?.id !== ev.pointerId) return;
     const dx = ev.clientX - inicio.x, dy = ev.clientY - inicio.y;
     soltar();
-    if (Math.abs(dx) > DESLIZ_MINIMO && Math.abs(dx) > Math.abs(dy) * 1.4) { deslizo = true; (dx < 0 ? izquierda : derecha)?.(); }
+    if (Math.abs(dx) > DESLIZ_MINIMO && Math.abs(dx) > Math.abs(dy) * 1.4) deslizo = true;
     else if (dy > DESLIZ_MINIMO && dy > Math.abs(dx) * 1.4) { deslizo = true; abajo?.(); }
   });
   zona.addEventListener('pointercancel', soltar);
   if (toque) zona.addEventListener('click', () => { if (!deslizo) toque(); deslizo = false; });
-}
-
-// La estación nueva entra al LCD desde el lado al que apunta el gesto.
-function cambiarEstacion(direccion) {
-  sonar('tecla');
-  if (direccion > 0) siguiente(); else anterior();
-  if (!reducido) el.lcdGira.animate([{ transform: `translateX(${direccion * 36}px)`, opacity: .2 }, { transform: 'translateX(0)', opacity: 1 }], { duration: 260, easing: 'cubic-bezier(.16, 1, .3, 1)' });
-}
-
-// Mientras el dedo se mueve, el LCD lo acompaña un poco.
-function seguirDedo(dx, moviendo) {
-  el.lcd.classList.toggle('arrastrando-gesto', moviendo);
-  el.lcdGira.style.transform = moviendo ? `translateX(${Math.max(-40, Math.min(40, dx * .3))}px)` : '';
 }
 
 // ── Casetes ─────────────────────────────────────────────────────────────────
@@ -460,7 +443,7 @@ function enlazarCasetes() {
   el.btnEject.addEventListener('click', abrirCasetes);
   el.btnInsertar.addEventListener('click', () => insertar(e.foco));
   addEventListener('popstate', () => ocultarCasetes());
-  enlazarLado(el.radio, true, '.ventana, .lcd, .posicion, .marco');   // ahí el dedo cambia de estación, mueve la barra o el dial
+  enlazarLado(el.radio, true, '.ventana, .lcd, .posicion, .marco');   // ahí el dedo no trae los casetes: video, LCD, barra y dial
   enlazarLado(el.casetes, false, '.carrusel');                          // ahí cambia de casete
   addEventListener('keydown', (ev) => { if (ev.key === 'Escape') cerrarCasetes(); });
   enlazarGesto(el.suena, { abajo: () => cerrarCasetes() });
@@ -502,10 +485,7 @@ function enlazar() {
   el.btnRepetir.addEventListener('click', () => { alternarRepetir(); trabar(e.repetir); });
   el.btnExplorar.addEventListener('click', () => { alternarExplorar(); trabar(e.explorar); });
 
-  // Deslizar sobre el video o el LCD cambia de estación; un toque en el video pausa o reproduce.
-  const deslizar = { izquierda: () => cambiarEstacion(+1), derecha: () => cambiarEstacion(-1), arrastre: seguirDedo };
-  enlazarGesto(el.pantalla, { ...deslizar, toque: tecla(alternar) });
-  enlazarGesto(el.lcd, deslizar);
+  enlazarGesto(el.pantalla, { toque: tecla(alternar) });   // un toque en el video pausa o reproduce
 
   enlazarDial();
   enlazarBarra();
@@ -538,4 +518,10 @@ async function iniciar() {
   setInterval(() => { if (e.fase === 'reproduciendo') pintarTiempo(); }, 500);
 }
 
+// La grabadora solo se ofrece si este navegador ya tiene el token.
+const ofrecerGrabadora = () => { try { $('rec').hidden = !localStorage.getItem('estudiofm.token'); } catch { /* sin almacenamiento */ } };
+ofrecerGrabadora();
+addEventListener('pageshow', ofrecerGrabadora);
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 iniciar();

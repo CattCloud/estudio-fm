@@ -32,10 +32,11 @@
 * { box-sizing: border-box; margin: 0; padding: 0; }
 [hidden] { display: none !important; }
 
-/* overscroll-behavior: sin "deslizar para recargar", que cortaría la música. */
-html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+/* overscroll-behavior: sin "deslizar para recargar", que cortaría la música.
+   La interfaz llena todo el alto visible (dvh sigue a la barra del navegador); si no cabe, la página se desplaza. */
+html, body { overscroll-behavior: none; }
 body {
-  height: 100dvh;
+  min-height: 100dvh;
   background: linear-gradient(180deg, var(--plata-claro), var(--plata) 45%, var(--plata-fondo));
   color: var(--negro);
   font-family: Archivo, system-ui, sans-serif;
@@ -47,12 +48,16 @@ body {
 button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; touch-action: manipulation; }
 :focus-visible { outline: 3px solid var(--rojo); outline-offset: 2px; }
 .sprite { position: absolute; }
-.solo-lectores { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.solo-lectores { position: absolute; top: 0; left: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .sin-js { position: fixed; inset: 0; display: grid; place-items: center; padding: 24px; background: var(--plata); font: 700 18px Archivo, sans-serif; text-align: center; }
 
-.aparato { touch-action: pan-y; display: flex; flex-direction: column; height: 100%; max-width: 480px; margin-inline: auto; padding-top: env(safe-area-inset-top); }
+.aparato { touch-action: pan-y; display: flex; flex-direction: column; min-height: 100dvh; max-width: 480px; margin-inline: auto; padding-top: env(safe-area-inset-top); }
 .placa { flex: none; height: clamp(36px, 5dvh, 44px); display: flex; align-items: center; justify-content: space-between; padding: 0 18px; }
 .placa h1 { font: italic 900 18px/1 Archivo; letter-spacing: -.01em; }
+.marca-rec { display: flex; align-items: center; gap: 4px; }
+.rec { display: flex; align-items: center; gap: 5px; position: relative; z-index: 1; min-width: 56px; min-height: 48px; margin-block: -8px; padding: 0 8px;
+  font: 800 11px/1 Archivo; letter-spacing: .16em; color: var(--rojo-texto); text-decoration: none; }
+.rec i { width: 9px; height: 9px; border-radius: 50%; background: var(--rojo); }
 .jp { font: 700 11px/1 "M PLUS 1p", sans-serif; letter-spacing: .1em; color: var(--gris); }
 .franjas { flex: none; height: 11px; display: grid; grid-template-rows: 1fr 1fr 1fr; }
 .franjas i:nth-child(1), .jc-franjas i:nth-child(1) { background: var(--arena); }
@@ -60,7 +65,7 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 .franjas i:nth-child(3), .jc-franjas i:nth-child(3) { background: var(--negro); }
 
 .radio {
-  flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: space-between;
+  flex: 1 0 auto; display: flex; flex-direction: column; justify-content: space-between;
   gap: clamp(7px, 1.4dvh, 14px);
   padding: clamp(10px, 1.6dvh, 14px) 16px calc(clamp(10px, 1.6dvh, 14px) + env(safe-area-inset-bottom));
 }
@@ -85,8 +90,7 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 /* ── LCD compacto ──────────────────────────────────── */
 .lcd { flex: none; margin-inline: 4px; padding: 9px 12px 10px; border-radius: 8px; overflow: hidden; background: var(--lcd); color: var(--lcd-tinta);
   box-shadow: inset 0 3px 10px rgba(0,0,0,.35), 0 0 0 4px var(--negro); font-family: VT323, monospace; line-height: 1; touch-action: pan-y; }
-.lcd-gira { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: center; transition: transform .2s var(--ease); }
-.arrastrando-gesto .lcd-gira { transition: none; }
+.lcd-gira { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: center; }
 /* Ancho fijo de cinco caracteres (108.0): la columna de al lado no se mueve al sintonizar. */
 .lcd-freq { display: grid; justify-items: center; min-width: 2em; font-size: clamp(50px, 15.7vw, 64px); line-height: .8; }
 .lcd-freq small { display: flex; align-items: center; gap: 7px; margin-top: 4px; font-size: 18px; line-height: 1; }
@@ -219,6 +223,7 @@ body[data-sonando="si"] .piloto { background: radial-gradient(circle at 35% 30%,
   .barra b { top: 6px; }
   .transporte .tecla { height: clamp(52px, 7.5dvh, 74px); }
   .modos .tecla { height: clamp(46px, 6.2dvh, 58px); }
+  .marco { min-height: 126px; }
 }
 @media (max-height: 720px) and (orientation: portrait) {
   .canal { display: none; }
@@ -233,12 +238,11 @@ body[data-sonando="si"] .piloto { background: radial-gradient(circle at 35% 30%,
 
 /* Pantalla echada: no está diseñada, pero nada queda fuera de alcance. */
 @media (orientation: landscape) and (max-height: 600px) {
-  html, body { height: auto; overflow: auto; }
-  .aparato { height: auto; }
+  .aparato { min-height: 0; }
   .casetes { overflow-y: auto; }
   .jcard { min-height: 320px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .casetes, .casetes.abierta, .cubierta, .lcd-gira, .cas, .aguja { transition: none; }
+  .casetes, .casetes.abierta, .cubierta, .cas, .aguja { transition: none; }
 }

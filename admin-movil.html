@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Estudio FM · Grabadora</title>
+  <meta name="description" content="Grabadora de Estudio FM en el celular: agrega canciones pegando su enlace.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#ECEEF0">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="iconos/icono-192.png">
+  <link rel="preload" href="fuentes/archivo-variable.woff2" as="font" type="font/woff2" crossorigin>
+  <!-- El ?v= obliga al navegador a bajar los archivos nuevos: súbelo cada vez que cambies css o js. -->
+  <link rel="stylesheet" href="css/movil.css?v=6">
+  <link rel="stylesheet" href="css/admin-movil.css?v=1">
+  <script type="module" src="js/admin-movil.js?v=1"></script>
+</head>
+<body>
+
+<svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false">
+  <symbol id="i-volver" viewBox="0 0 24 24"><path d="M18 5v14L6 12z"/></symbol>
+  <symbol id="i-seguir" viewBox="0 0 24 24"><path d="M6 5v14l12-7z"/></symbol>
+  <symbol id="i-pegar" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M8 3h8v2h3a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h3zm-2 4v12h12V7h-2v2H8V7z"/></symbol>
+  <symbol id="i-mas" viewBox="0 0 24 24"><path d="M10.5 4h3v6.5H20v3h-6.5V20h-3v-6.5H4v-3h6.5z"/></symbol>
+</svg>
+
+<div class="aparato grabadora" id="aparato">
+  <header class="placa">
+    <a class="volver" href="movil.html"><svg aria-hidden="true"><use href="#i-volver"/></svg>RADIO</a>
+    <h1>ESTUDIO FM</h1>
+    <span class="jp" lang="ja">ダビング</span>
+  </header>
+  <div class="franjas" aria-hidden="true"><i></i><i></i><i></i></div>
+
+  <nav class="pasos" id="pasos" aria-label="Pasos para grabar" hidden>
+    <button type="button" data-paso="1">1 ENLACE</button>
+    <button type="button" data-paso="2">2 NOMBRE</button>
+    <button type="button" data-paso="3">3 CASETE</button>
+  </nav>
+
+  <main class="cuerpo-g">
+    <!-- Sin token no se puede escribir en el repo -->
+    <section class="vista" id="vista-token" hidden>
+      <h2>Conecta este celular</h2>
+      <ol class="instrucciones">
+        <li>En la PC abre la grabadora y pulsa <b>CELULAR</b>.</li>
+        <li>Escanea el código con la cámara y ábrelo en Firefox.</li>
+        <li>Si la cámara usa otro navegador, copia el enlace sin abrirlo y pégalo aquí abajo.</li>
+      </ol>
+      <label class="rotulo-campo" for="token">ENLACE DEL CÓDIGO O TOKEN</label>
+      <input class="campo" id="token" type="password" autocomplete="off" spellcheck="false" placeholder="Pega aquí el enlace o el token">
+    </section>
+
+    <section class="vista" data-vista="1" hidden>
+      <label class="rotulo-campo" for="enlace">ENLACE DE YOUTUBE</label>
+      <div class="campo-enlace">
+        <input class="campo" id="enlace" type="url" autocomplete="off" spellcheck="false" placeholder="Copia el enlace y pega">
+        <button type="button" class="tecla" id="btn-pegar"><svg aria-hidden="true"><use href="#i-pegar"/></svg>PEGAR</button>
+      </div>
+      <section class="pletina-a" aria-label="Pletina A, prueba">
+        <p class="cab"><span>PLETINA A · PRUEBA</span><span>SIN SONIDO</span></p>
+        <div class="prueba" id="prueba" data-estado="vacio">
+          <div class="sonda" id="sonda" aria-hidden="true"></div>
+          <div class="cubierta-g"><div class="grande" id="a-grande">SIN SEÑAL</div><div class="chica" id="a-chica">PEGA UN ENLACE</div></div>
+        </div>
+      </section>
+      <div class="ficha-g"><h2 id="f-titulo">—</h2><p id="f-canal">LA PRUEBA SACA TÍTULO, CANAL Y DURACIÓN</p></div>
+    </section>
+
+    <section class="vista" data-vista="2" hidden>
+      <label class="rotulo-campo" for="corto">NOMBRE EN EL DIAL</label>
+      <input class="campo" id="corto" type="text" autocomplete="off" spellcheck="false" maxlength="40" enterkeyhint="next">
+      <p class="ayuda">Propuesto a partir del título. Cámbialo si quieres.</p>
+      <div class="lcd lcd-grande" aria-live="polite">
+        <div class="lcd-fila"><span id="n-casete">--</span><span id="n-pos">--/--</span></div>
+        <div class="lcd-freq"><span id="n-freq">--.-</span><small>MHz</small></div>
+        <div class="lcd-corto" id="n-corto">--</div>
+        <p id="n-titulo">—</p>
+      </div>
+    </section>
+
+    <section class="vista" data-vista="3" hidden>
+      <section class="lcd lcd-chico" aria-label="Lo que se va a grabar">
+        <div class="lcd-gira">
+          <div class="lcd-freq"><span id="c-freq">--.-</span><small>MHz</small></div>
+          <div class="lcd-datos">
+            <div class="lcd-fila"><span id="c-casete">--</span><span id="c-pos">--/--</span></div>
+            <div class="lcd-corto" id="c-corto">SIN ENLACE</div>
+            <div class="banderas"><span class="on" id="c-estado">ESPERA</span></div>
+          </div>
+        </div>
+      </section>
+      <div class="carril carrusel" id="carril"><ol class="fila-casetes" id="fila"></ol></div>
+      <div class="puntos" id="puntos" aria-hidden="true"></div>
+      <div class="jcard" id="jcard">
+        <div class="jc-cab">
+          <h2 id="jc-nombre"></h2>
+          <p id="jc-sub"></p>
+          <button type="button" class="texto" id="btn-desconectar">DESCONECTAR</button>
+        </div>
+        <p class="pista-ayuda" id="pista-ayuda">Mantén pulsada una canción para moverla o borrarla.</p>
+        <ol class="pistas" id="pistas"></ol>
+        <form class="casete-nuevo" id="form-casete" novalidate hidden>
+          <label class="rotulo-campo" for="nombre-casete">NOMBRE DEL CASETE</label>
+          <input class="campo" id="nombre-casete" autocomplete="off" spellcheck="false" maxlength="30" enterkeyhint="done">
+          <p class="error" id="err-casete" role="alert"></p>
+          <button type="submit" class="tecla">CREAR CASETE</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="pie-g">
+    <p class="linea" id="linea" role="status"></p>
+    <div class="estuche" id="teclas">
+      <button type="button" class="tecla" id="btn-izq"></button>
+      <button type="button" class="tecla" id="btn-der"></button>
+    </div>
+  </footer>
+</div>
+
+<!-- Sube desde abajo al mantener pulsada una canción -->
+<dialog class="hoja" id="hoja" aria-labelledby="hoja-titulo">
+  <h2 id="hoja-titulo"></h2>
+  <p class="hoja-sub" id="hoja-sub"></p>
+  <div class="hoja-cuerpo" id="hoja-cuerpo"></div>
+</dialog>
+
+<p class="solo-lectores" id="estado-sr" role="status"></p>
+<noscript><p class="sin-js">La grabadora de Estudio FM necesita JavaScript.</p></noscript>
+</body>
+</html>

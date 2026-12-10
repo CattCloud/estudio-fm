@@ -3,11 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- En el celular (táctil y angosto) se usa la interfaz propia. -->
+  <script>if (matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) <= 600) location.replace('movil.html' + location.search + location.hash);</script>
   <title>Estudio FM</title>
   <meta name="description" content="Mi playlist de estudio, sintonizada como una radio.">
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#C3C8CE">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="iconos/icono-192.png">
   <link rel="preload" href="fuentes/archivo-variable.woff2" as="font" type="font/woff2" crossorigin>
   <!-- El ?v= obliga al navegador a bajar los archivos nuevos: súbelo cada vez que cambies css o js. -->
   <link rel="stylesheet" href="css/estilo.css?v=6">

@@ -3,16 +3,20 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- En el celular (táctil y angosto) se usa la interfaz propia. -->
+  <script>if (matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) <= 600) location.replace('admin-movil.html' + location.search + location.hash);</script>
   <title>Estudio FM · Grabadora</title>
   <meta name="description" content="Grabadora de Estudio FM: agrega, mueve y borra canciones de la lista.">
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#C3C8CE">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="iconos/icono-192.png">
   <link rel="preload" href="fuentes/archivo-variable.woff2" as="font" type="font/woff2" crossorigin>
   <!-- El ?v= obliga al navegador a bajar los archivos nuevos: súbelo cada vez que cambies css o js. -->
   <link rel="stylesheet" href="css/estilo.css?v=6">
-  <link rel="stylesheet" href="css/admin.css?v=8">
-  <script type="module" src="js/admin.js?v=4"></script>
+  <link rel="stylesheet" href="css/admin.css?v=9">
+  <script type="module" src="js/admin.js?v=5"></script>
 </head>
 <body>
 
@@ -107,12 +111,21 @@
       <p class="sub" id="jc-sub"></p>
       <ol class="pistas-g" id="pistas"></ol>
       <p class="error-car" id="error-car" role="alert" hidden></p>
-      <p class="pie-jc"><span id="pie-repo">CATTCLOUD/ESTUDIO-FM</span><button type="button" class="texto" id="btn-desconectar" hidden>DESCONECTAR</button></p>
+      <p class="pie-jc"><span id="pie-repo">CATTCLOUD/ESTUDIO-FM</span><span class="pie-acciones"><button type="button" class="texto" id="btn-celular" hidden>CELULAR</button><button type="button" class="texto" id="btn-desconectar" hidden>DESCONECTAR</button></span></p>
     </section>
   </main>
 
   <p class="solo-lectores" id="estado-sr" role="status"></p>
 </div>
+
+<!-- El QR conecta el celular: lleva el token, así que solo se muestra a pedido y se oculta solo. -->
+<dialog class="qr" id="qr" aria-labelledby="qr-titulo">
+  <h2 id="qr-titulo">CONECTAR EL CELULAR</h2>
+  <div class="qr-dibujo" id="qr-dibujo"></div>
+  <p>Escanéalo con la cámara del celular. Si no se abre en Firefox, copia el enlace sin abrirlo y pégalo en la grabadora del celular.</p>
+  <p class="qr-aviso">Lleva tu token: se oculta solo en 1 minuto.</p>
+  <button type="button" class="tecla" id="qr-cerrar">CERRAR</button>
+</dialog>
 
 <noscript><p class="sin-js">La grabadora de Estudio FM necesita JavaScript.</p></noscript>
 </body>
