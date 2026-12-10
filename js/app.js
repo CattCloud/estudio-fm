@@ -1,21 +1,16 @@
-// Estudio FM · reproductor
+// Estudio FM · radio de PC
 //
-// El video va en un iframe de youtube-nocookie.com y se controla con el protocolo
-// postMessage del propio reproductor de YouTube (el mismo que usa su IFrame API).
-// No se carga ningún script de youtube.com: así funciona aunque ese dominio esté bloqueado.
+// Dibuja la escena de escritorio (dial, pletina, estante, perilla) y atiende ratón y teclado.
+// El reproductor y el estado viven en motor.js, que también usará la radio del celular.
 
-import { sonar, cintaGirando } from './sonido.js?v=1';
-import { casete, papelDe, radiosCinta } from './casete.js?v=1';
-import { LOCALES } from './lista.js?v=1';
-
-const ORIGEN_YT = 'https://www.youtube-nocookie.com';
-const SEGUNDOS_EXPLORAR = 15;
-const ESPERA_CARGA_MS = 15000;
-const PAUSA_ANTES_DE_SALTAR_MS = 1600;
-const DEPURAR = new URLSearchParams(location.search).has('debug');
-
-// Canciones que YouTube no deja incrustar: suenan desde audios/<id>.opus y la pantalla muestra escenas/<id>.mp4 en loop.
-const esLocal = (c) => !!c && LOCALES.has(c.id);
+import { sonar } from './sonido.js?v=1';
+import { casete, radiosCinta } from './casete.js?v=1';
+import {
+  e, conectar, cargarLista, caseteDeArranque, estacionDeArranque, elegirCasete, estacionInicial,
+  cancion, n, casetePuesto, falla, formato, dosDigitos, freqTexto, duracionTexto, rangoTexto, progresoCinta,
+  sintonizar, sintonizarAMano, sintonizarVecina, siguiente, anterior, hayReproductor, alternar,
+  alternarBuscar, alternarRepetir, alternarExplorar, ponerVolumen, cambiarVolumen, totalActual, buscarEn,
+} from './motor.js?v=1';
 
 const $ = (id) => document.getElementById(id);
 const el = {
@@ -35,77 +30,6 @@ const el = {
   jcNombre: $('jc-nombre'), jcSub: $('jc-sub'), pistas: $('pistas'),
   centro: $('centro'), lateral: $('lateral'),
 };
-
-// ── Estado ──────────────────────────────────────────────────────────────────
-
-const memoria = {
-  leer(clave, defecto) { try { const v = localStorage.getItem(`estudiofm.${clave}`); return v === null ? defecto : v === '1'; } catch { return defecto; } },
-  guardar(clave, valor) { try { localStorage.setItem(`estudiofm.${clave}`, valor ? '1' : '0'); } catch { /* sin almacenamiento: no pasa nada */ } },
-};
-
-const e = {
-  casetes: [],              // [{ nombre, paso, papel, canciones, ultima }]: cada grupo de songs.json es un casete
-  puesto: -1,               // casete que está en la pletina
-  foco: 0,                  // casete elegido en el estante (aún sin insertar)
-  abierto: false,           // ¿estante abierto?
-  insertando: false,        // true mientras el casete vuela a la pletina
-  canciones: [],            // las canciones del casete puesto: todo lo de abajo (dial, Siguiente, Buscar...) actúa solo sobre ellas
-  actual: -1,               // índice dentro de `canciones`
-  fase: 'listo',            // listo | cargando | reproduciendo | pausa | error
-  mensaje: '',              // detalle para fase "error" o "pausa"
-  buscar: memoria.leer('buscar', true),
-  repetir: memoria.leer('repetir', false),
-  explorar: false,
-  fallidas: new Set(),      // ids de las canciones sin señal (no índices: valen en cualquier casete)
-  bolsa: [],
-  tiempo: 0,
-  duracion: null,
-  fallosSeguidos: 0,
-  idCarga: 0,               // cuenta cada carga de canción: invalida los temporizadores de la anterior
-  idFrame: 0,               // identifica al iframe vivo en el protocolo con YouTube; no cambia mientras el iframe dure
-  cambiandoVideo: false,    // true entre pedirle otro video al reproductor vivo y que empiece a sonar
-  iframe: null,
-  conectado: false,         // ¿ya respondió el reproductor de esta carga?
-  ultimoEstadoYT: null,
-  temporizadores: { carga: 0, saludo: 0, saltar: 0, explorar: 0 },
-  inicioExplorar: 0,
-  volumen: leerVolumen(),
-  arrastrandoBarra: false,
-  cintaPendiente: false,    // true desde que se inserta un casete hasta que su primera canción suena: solo entonces gira la cinta
-  local: false,             // ¿la canción cargada suena desde el <audio> local en vez del iframe?
-};
-
-// Un solo <audio> y un solo <video> para toda la sesión (igual que el iframe: cambiar de fuente sigue sonando con la pestaña oculta).
-const audio = new Audio();
-audio.preload = 'auto';
-const escenaLocal = document.createElement('video');
-Object.assign(escenaLocal, { muted: true, loop: true, playsInline: true, preload: 'auto', tabIndex: -1 });
-escenaLocal.className = 'escena-local';
-escenaLocal.setAttribute('aria-hidden', 'true');
-
-const depurar = (...a) => { if (DEPURAR) console.debug('[estudio-fm]', ...a); };
-
-// ── Utilidades ──────────────────────────────────────────────────────────────
-
-function formato(s) {
-  if (s == null || !Number.isFinite(s)) return '0:00';
-  s = Math.max(0, Math.floor(s));
-  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), seg = s % 60;
-  return h ? `${h}:${String(m).padStart(2, '0')}:${String(seg).padStart(2, '0')}` : `${m}:${String(seg).padStart(2, '0')}`;
-}
-const dosDigitos = (n) => String(n).padStart(2, '0');
-const freqTexto = (c) => c.freq.toFixed(1);
-const cancion = () => e.canciones[e.actual];
-const n = () => e.canciones.length;
-const casetePuesto = () => e.casetes[e.puesto];
-const falla = (i) => e.fallidas.has(e.canciones[i]?.id);   // ¿la estación i del casete puesto no tiene señal?
-const duracionTexto = (c) => (c.envivo ? '● EN VIVO' : formato(c.duracion));
-const rangoTexto = (c) => `${freqTexto(c.canciones[0])}–${freqTexto(c.canciones.at(-1))}`;
-
-function barajar(a) {
-  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
-  return a;
-}
 
 // ── Escala de la escena ─────────────────────────────────────────────────────
 
@@ -179,11 +103,6 @@ function construirPletina() { el.ranura.innerHTML = casete(casetePuesto(), progr
 
 // La cinta avanza con la canción: el rollo izquierdo se vacía y el derecho se llena.
 let ultimoProgresoCinta = -1;
-function progresoCinta() {
-  const c = cancion();
-  const total = c && !c.envivo ? (e.duracion ?? c.duracion) : null;
-  return total ? Math.min(1, e.tiempo / total) : .5;
-}
 function pintarCinta() {
   const p = progresoCinta();
   if (Math.abs(p - ultimoProgresoCinta) < .004) return;
@@ -199,9 +118,6 @@ function pintar() {
   const c = cancion();
   const sonando = e.fase === 'reproduciendo';
   document.body.dataset.sonando = sonando ? 'si' : 'no';
-  el.pantalla.dataset.fase = e.fase;
-  if (e.fase === 'reproduciendo' || e.fase === 'error') e.cintaPendiente = false;
-  cintaGirando(e.cintaPendiente && e.fase === 'cargando');   // la cinta gira solo en la primera carga tras insertar un casete
 
   if (c) {
     el.lcdFreq.textContent = freqTexto(c);
@@ -236,15 +152,6 @@ function pintar() {
   }[e.fase];
 
   pintarTiempo(true);
-  pintarTitulo();
-  if ('mediaSession' in navigator) navigator.mediaSession.playbackState = sonando ? 'playing' : (e.fase === 'pausa' ? 'paused' : 'none');
-}
-
-function pintarTitulo() {
-  const c = cancion();
-  if (!c || e.fase === 'listo') { document.title = 'Estudio FM'; return; }
-  const marca = { reproduciendo: '▶', pausa: '❚❚', cargando: '…', error: '✕' }[e.fase];
-  document.title = `${marca} ${freqTexto(c)} · ${c.corto}`;
 }
 
 let ultimoSegundoPintado = -1;
@@ -271,367 +178,13 @@ function pintarTiempo(forzar = false) {
 
 function anunciar(texto) { el.estadoSr.textContent = texto; }
 
-function ponerMetadatos() {
-  const c = cancion();
-  if (!c || !('mediaSession' in navigator) || typeof MediaMetadata === 'undefined') return;
-  navigator.mediaSession.metadata = new MediaMetadata({ title: c.titulo, artist: c.canal, album: `Estudio FM · ${freqTexto(c)} FM` });
-}
-
-// ── Selección de estación ───────────────────────────────────────────────────
-
-function vecina(direccion, desde = e.actual) {
-  for (let k = 1; k <= n(); k++) {
-    const j = (((desde + direccion * k) % n()) + n()) % n();
-    if (!falla(j) && j !== e.actual) return j;
-  }
-  return null;
-}
-
-function deLaBolsa() {
-  const sirve = (i) => i !== e.actual && !falla(i);
-  e.bolsa = e.bolsa.filter(sirve);
-  if (!e.bolsa.length) e.bolsa = barajar(e.canciones.map((_, i) => i).filter(sirve));
-  return e.bolsa.length ? e.bolsa.pop() : null;
-}
-
-function destinoSiguiente() { return e.buscar ? deLaBolsa() : vecina(+1); }
-
-function cancelarSalto() { clearTimeout(e.temporizadores.saltar); e.temporizadores.saltar = 0; }
-
-function sintonizar(i, { reproducir = true, escaneo = false, sinBarrido = false } = {}) {
-  if (i == null || i < 0 || i >= n()) return;
-  if (DEPURAR) depurar('sintonizar', freqTexto(e.canciones[i]), { escaneo, reproducir, explorar: e.explorar }, new Error().stack.split('\n')[2]?.trim());
-  cancelarSalto();
-  if (!escaneo) detenerExplorar();
-  e.actual = i;
-  casetePuesto().ultima = i;   // cada casete recuerda su última estación
-  e.tiempo = 0;
-  e.duracion = null;
-  e.mensaje = '';
-  ponerMetadatos();
-  moverAguja(sinBarrido);
-  if (reproducir) cargar(i); else { descargar(); e.fase = 'listo'; pintar(); }
-  anunciar(`Sintonizado ${freqTexto(cancion())}, ${cancion().titulo}`);
-}
-
-// Siguiente y Anterior (botones, flechas del teclado, teclas multimedia) van siempre a la estación vecina.
-// Buscar solo decide qué pasa cuando una canción termina sola.
-function sintonizarVecina(direccion) { const i = vecina(direccion); if (i != null) sintonizar(i); }
-function siguiente() { sintonizarVecina(+1); }
-function anterior() { sintonizarVecina(-1); }
-
-// ── Reproductor (iframe + postMessage) ──────────────────────────────────────
-
-function descargar() {
-  clearTimeout(e.temporizadores.carga); clearInterval(e.temporizadores.saludo);
-  e.idCarga++;
-  e.conectado = false;
-  e.cambiandoVideo = false;
-  e.ultimoEstadoYT = null;
-  if (e.iframe) { e.iframe.remove(); e.iframe = null; }
-  pararLocal();
-}
-
-// ── Reproductor local (<audio> + escena en loop) ────────────────────────────
-
-function pararLocal() {
-  e.local = false;
-  el.pantalla.dataset.modo = 'yt';
-  audio.pause(); escenaLocal.pause();
-}
-
-function cargarLocal(c) {
-  clearTimeout(e.temporizadores.carga);
-  if (e.iframe && e.conectado) { ordenar('pauseVideo'); e.cambiandoVideo = false; }   // el iframe queda vivo y en pausa para la próxima de YouTube
-  else if (e.iframe) descargar();
-  const id = ++e.idCarga;
-  e.local = true;
-  el.pantalla.dataset.modo = 'local';
-  if (!escenaLocal.isConnected) el.pantalla.prepend(escenaLocal);
-  e.fase = 'cargando';
-  pintar();
-  escenaLocal.src = `escenas/${c.id}.mp4`;
-  audio.src = `audios/${c.id}.opus`;
-  audio.volume = e.volumen / 100;
-  audio.play().catch((err) => {
-    if (id !== e.idCarga || err.name === 'AbortError') return;
-    if (err.name === 'NotAllowedError') { e.fase = 'pausa'; e.mensaje = 'PULSA PLAY'; pintar(); }   // el navegador no dejó arrancar solo
-  });
-  esperarCarga(id);
-}
-
-const delAudio = () => e.local && audio.src.includes(`/audios/${cancion()?.id}.`);
-audio.addEventListener('playing', () => {
-  if (!delAudio()) return;
-  clearTimeout(e.temporizadores.carga);
-  e.fallosSeguidos = 0;
-  escenaLocal.play().catch(() => { /* la escena es decorado */ });
-  e.fase = 'reproduciendo'; e.mensaje = '';
-  pintar();
-  if (e.explorar) programarExplorar();
-});
-audio.addEventListener('pause', () => {
-  if (!delAudio() || audio.ended || e.fase === 'cargando') return;
-  escenaLocal.pause();
-  clearTimeout(e.temporizadores.explorar);
-  if (e.fase !== 'pausa') { e.fase = 'pausa'; e.mensaje = ''; pintar(); }
-});
-audio.addEventListener('timeupdate', () => { if (delAudio() && !e.arrastrandoBarra) { e.tiempo = audio.currentTime; pintarTiempo(); } });
-const tomarDuracion = () => { if (delAudio() && isFinite(audio.duration) && audio.duration > 0) { e.duracion = audio.duration; pintarTiempo(true); } };
-audio.addEventListener('loadedmetadata', tomarDuracion);
-audio.addEventListener('durationchange', tomarDuracion);
-audio.addEventListener('ended', () => { if (delAudio()) alTerminar(); });
-audio.addEventListener('error', () => { if (delAudio() && e.fase !== 'error') senalPerdida('audio local'); });
-
-const hayReproductor = () => e.local || !!e.iframe;
-
-// Si el reproductor ya está vivo se le cambia el video en lugar de crear otro iframe.
-// Un iframe nuevo en una pestaña oculta no arranca solo; el que ya venía sonando sí sigue con la siguiente canción.
-function cambiarVideo(c) {
-  clearTimeout(e.temporizadores.carga);
-  const id = ++e.idCarga;
-  if (e.ultimoEstadoYT !== 0) e.ultimoEstadoYT = null;   // un "terminó" repetido del video anterior no cuenta como canción nueva
-  e.cambiandoVideo = true;                                // al cambiar de video el reproductor pasa por "pausa" un instante: no es una pausa real
-  e.fase = 'cargando';
-  pintar();
-  ordenarConArgs('loadVideoById', [c.id]);
-  esperarCarga(id);
-}
-
-function esperarCarga(id) {
-  e.temporizadores.carga = setTimeout(() => {
-    if (id !== e.idCarga || e.fase !== 'cargando') return;
-    e.cambiandoVideo = false;
-    if (e.conectado) { e.fase = 'pausa'; e.mensaje = 'PULSA PLAY'; pintar(); }   // el navegador no dejó arrancar solo
-    else senalPerdida('no respondió');
-  }, ESPERA_CARGA_MS);
-}
-
-function cargar(i) {
-  const c = e.canciones[i];
-  if (esLocal(c)) return cargarLocal(c);
-  if (e.local) pararLocal();
-  if (e.iframe && e.conectado) return cambiarVideo(c);
-  descargar();
-  const id = e.idCarga;
-  e.idFrame = id;
-  e.fase = 'cargando';
-  pintar();
-
-  if (location.protocol === 'file:') return mostrarFalloGlobal('ABRE POR HTTP', 'Abre la página con un servidor local o desde GitHub Pages, no con doble clic en el archivo.');
-
-  const parametros = new URLSearchParams({
-    autoplay: '1', controls: '0', disablekb: '1', fs: '0', iv_load_policy: '3', rel: '0',
-    modestbranding: '1', playsinline: '1', enablejsapi: '1', cc_load_policy: '0', origin: location.origin,
-  });
-  const f = document.createElement('iframe');
-  f.title = 'Reproductor de video';
-  f.tabIndex = -1;
-  f.allow = 'autoplay; encrypted-media; picture-in-picture';
-  f.referrerPolicy = 'strict-origin-when-cross-origin';
-  f.addEventListener('load', () => {
-    if (id !== e.idCarga) return;
-    let intentos = 0;
-    e.temporizadores.saludo = setInterval(() => {
-      if (id !== e.idCarga || e.conectado || ++intentos > 60) { clearInterval(e.temporizadores.saludo); return; }
-      enviar({ event: 'listening', id, channel: 'widget' });
-    }, 250);
-  });
-  f.src = `${ORIGEN_YT}/embed/${c.id}?${parametros}`;
-  e.iframe = f;
-  el.pantalla.prepend(f);
-  esperarCarga(id);
-}
-
-function enviar(mensaje) {
-  try { e.iframe?.contentWindow?.postMessage(JSON.stringify(mensaje), ORIGEN_YT); } catch { /* el iframe aún no existe */ }
-}
-const ordenar = (func) => enviar({ event: 'command', func, args: '', id: e.idFrame, channel: 'widget' });
-const ordenarConArgs = (func, args) => enviar({ event: 'command', func, args, id: e.idFrame, channel: 'widget' });
-
-addEventListener('message', (ev) => {
-  if (ev.origin !== ORIGEN_YT || !e.iframe || ev.source !== e.iframe.contentWindow) return;
-  let d; try { d = typeof ev.data === 'string' ? JSON.parse(ev.data) : ev.data; } catch { return; }
-  if (!d || d.id !== e.idFrame) return;
-  if (!e.conectado) { e.conectado = true; clearInterval(e.temporizadores.saludo); depurar('conectado', d.event); aplicarVolumen(); }
-  if (e.local) return;   // el iframe quedó en pausa detrás: lo que diga no es de la canción actual
-
-  switch (d.event) {
-    case 'onStateChange': estadoYT(d.info); break;
-    case 'onError': errorYT(d.info); break;
-    case 'initialDelivery':
-    case 'infoDelivery': {
-      const info = d.info || {};
-      if (DEPURAR && typeof info.volume === 'number') depurar('volumen del reproductor', info.volume);
-      // El reproductor vivo no manda onError cuando un video no se puede incrustar: lo dice en videoData.errorCode.
-      const errorVideo = info.videoData?.errorCode;
-      if (errorVideo && info.videoData.video_id === cancion()?.id && e.fase !== 'error') {
-        recordarBloqueo(cancion().id);
-        senalPerdida(`errorCode ${errorVideo}`);
-        break;
-      }
-      if (typeof info.currentTime === 'number' && !e.arrastrandoBarra) { e.tiempo = info.currentTime; pintarTiempo(); }
-      if (typeof info.duration === 'number' && info.duration > 0 && !cancion().envivo) { e.duracion = info.duration; }
-      if (typeof info.playerState === 'number') estadoYT(info.playerState);
-      break;
-    }
-    default: break;
-  }
-});
-
-function estadoYT(estado) {
-  if (estado === e.ultimoEstadoYT) return;
-  e.ultimoEstadoYT = estado;
-  depurar('estado', estado);
-  if (estado === 1) {                         // reproduciendo
-    clearTimeout(e.temporizadores.carga);
-    e.fallosSeguidos = 0;
-    olvidarBloqueo(cancion().id);
-    aplicarVolumen();
-    e.cambiandoVideo = false;
-    e.fase = 'reproduciendo'; e.mensaje = '';
-    pintar();
-    if (e.explorar) programarExplorar();
-  } else if (estado === 2) {                  // pausa
-    if (e.cambiandoVideo) return;
-    clearTimeout(e.temporizadores.carga);
-    if (e.fase !== 'pausa') { e.fase = 'pausa'; e.mensaje = ''; pintar(); }
-    clearTimeout(e.temporizadores.explorar);
-  } else if (estado === 0) {                  // terminó
-    alTerminar();
-  }
-}
-
-function errorYT(codigo) {
-  depurar('error', codigo);
-  if (codigo === 153) return mostrarFalloGlobal('ERROR 153', 'YouTube no recibió la dirección de la página. Abre Estudio FM con un servidor local o desde GitHub Pages.');
-  if (e.fase === 'error') return;   // ya se marcó por videoData.errorCode
-  if ([100, 101, 150].includes(codigo)) recordarBloqueo(cancion().id);   // no incrustable o ya no existe: no cambia solo
-  senalPerdida(`error ${codigo}`);
-}
-
-// Los videos que YouTube no deja incrustar se recuerdan 14 días para no volver a intentarlos.
-const CLAVE_BLOQUEOS = 'estudiofm.bloqueados';
-const VIGENCIA_BLOQUEO_MS = 14 * 24 * 3600 * 1000;
-function leerBloqueos() {
-  try { return JSON.parse(localStorage.getItem(CLAVE_BLOQUEOS) || '{}'); } catch { return {}; }
-}
-function recordarBloqueo(id) {
-  try { localStorage.setItem(CLAVE_BLOQUEOS, JSON.stringify({ ...leerBloqueos(), [id]: Date.now() })); } catch { /* sin almacenamiento */ }
-}
-function olvidarBloqueo(id) {
-  const b = leerBloqueos();
-  if (!(id in b)) return;
-  delete b[id];
-  try { localStorage.setItem(CLAVE_BLOQUEOS, JSON.stringify(b)); } catch { /* sin almacenamiento */ }
-}
-function cargarBloqueos() {
-  const vigentes = Object.fromEntries(Object.entries(leerBloqueos()).filter(([, t]) => Date.now() - t < VIGENCIA_BLOQUEO_MS));
-  try { localStorage.setItem(CLAVE_BLOQUEOS, JSON.stringify(vigentes)); } catch { /* sin almacenamiento */ }
-  for (const id of Object.keys(vigentes)) if (!LOCALES.has(id)) e.fallidas.add(id);
-}
-
-function mostrarFalloGlobal(mensaje, detalle) {
-  descargar();
-  e.fase = 'error'; e.mensaje = mensaje;
-  pintar();
-  anunciar(detalle);
-  console.warn(`[estudio-fm] ${detalle}`);
-}
-
-function senalPerdida(motivo) {
-  depurar('sin señal', cancion()?.corto, motivo);
-  e.cambiandoVideo = false;
-  if (e.local) { clearTimeout(e.temporizadores.carga); e.idCarga++; pararLocal(); }
-  else if (e.conectado) { clearTimeout(e.temporizadores.carga); e.idCarga++; }   // el reproductor sigue vivo: la cubierta tapa su pantalla de error
-  else descargar();
-  e.fallidas.add(cancion().id);
-  e.fallosSeguidos++;
-  e.fase = 'error'; e.mensaje = 'SIN SEÑAL';
-  pintar();
-  anunciar(`Sin señal en ${freqTexto(cancion())}`);
-  const quedan = e.canciones.some((_, i) => !falla(i));
-  if (!quedan) { e.mensaje = 'SIN SEÑAL EN NINGUNA ESTACIÓN'; pintar(); return; }
-  cancelarSalto();
-  e.temporizadores.saltar = setTimeout(() => {
-    const i = e.explorar ? vecina(+1) : destinoSiguiente();
-    if (i != null) sintonizar(i, { escaneo: e.explorar });
-  }, PAUSA_ANTES_DE_SALTAR_MS);
-}
-
-function alTerminar() {
-  clearTimeout(e.temporizadores.explorar);
-  if (e.repetir) { cargar(e.actual); return; }
-  if (e.explorar) { const i = vecina(+1); if (i != null) sintonizar(i, { escaneo: true }); return; }
-  const i = destinoSiguiente();   // vecina, o una estación al azar si Buscar está encendido
-  if (i != null) sintonizar(i);
-}
-
-// ── Play / pausa ────────────────────────────────────────────────────────────
-
-function reproducir() {
-  if (e.actual < 0) return;
-  if (!hayReproductor() || e.fase === 'listo' || e.fase === 'error') { cancelarSalto(); cargar(e.actual); return; }
-  if (e.local) audio.play().catch(() => {}); else ordenar('playVideo');
-}
-function pausar() {
-  if (!hayReproductor()) return;
-  detenerExplorar();
-  if (e.local) { audio.pause(); escenaLocal.pause(); } else ordenar('pauseVideo');
-  e.fase = 'pausa'; e.mensaje = ''; pintar();
-}
-function alternar() { if (e.fase === 'reproduciendo' || (e.fase === 'cargando' && hayReproductor())) pausar(); else reproducir(); }
-
-// ── Explorar: 15 s de cada estación ─────────────────────────────────────────
-
-function alternarExplorar() {
-  if (e.explorar) { detenerExplorar(); pintar(); return; }
-  e.explorar = true;
-  const i = vecina(+1);
-  if (i == null) { e.explorar = false; return; }
-  sintonizar(i, { escaneo: true });
-}
-
-function programarExplorar() {
-  clearTimeout(e.temporizadores.explorar);
-  e.inicioExplorar = performance.now();
-  e.temporizadores.explorar = setTimeout(() => {
-    if (!e.explorar) return;
-    const i = vecina(+1);
-    if (i != null) sintonizar(i, { escaneo: true });
-  }, SEGUNDOS_EXPLORAR * 1000);
-}
-
-function detenerExplorar() {
-  if (!e.explorar) return;
-  e.explorar = false;
-  clearTimeout(e.temporizadores.explorar);
-  pintar();
-}
-
 // ── Casetes: pletina, estante e insertar ────────────────────────────────────
 
-const CLAVE_CASETE = 'estudiofm.casete';
-function guardarCasete(nombre) { try { localStorage.setItem(CLAVE_CASETE, nombre); } catch { /* sin almacenamiento */ } }
-function casetePrevio() { try { return localStorage.getItem(CLAVE_CASETE); } catch { return null; } }
-
-// Pone un casete en la pletina: el dial pasa a ser el suyo, y Siguiente, Buscar y Explorar actúan solo sobre sus canciones.
+// Pone un casete en la pletina y dibuja su dial.
 function ponerCasete(indice, { animar = false } = {}) {
-  detenerExplorar();
-  cancelarSalto();
-  e.puesto = indice;
-  e.canciones = casetePuesto().canciones;
-  e.bolsa = [];
-  guardarCasete(casetePuesto().nombre);
+  elegirCasete(indice);
   construirPletina();
   construirDial(animar);
-}
-
-// Estación donde queda un casete al insertarlo: la última que tuvo, o la primera con señal.
-function estacionInicial(c) {
-  if (c.ultima != null) return c.ultima;
-  const viva = c.canciones.findIndex((s) => !e.fallidas.has(s.id));
-  return Math.max(0, viva);
 }
 
 function pintarEstante() {
@@ -752,18 +305,11 @@ async function insertar(indice, pista) {
     // La tapa suena cuando termina el sonido de insertar, no encima de él.
     if (cambia) sonar('tapa-cerrar', { cuando: Math.max(0, duracion - 0.1 - (performance.now() - inicio) / 1000) });
     cerrarEstante({ sonido: !cambia });
-    if (pista != null) {
-      const s = e.canciones[pista];
-      if (s) { e.fallidas.delete(s.id); sintonizar(pista); }
-    }
+    if (pista != null) sintonizarAMano(pista);
   } finally { e.insertando = false; }
 }
 
 // ── Volumen: perilla ────────────────────────────────────────────────────────
-
-function leerVolumen() {
-  try { const v = localStorage.getItem('estudiofm.volumen'); return v === null ? 80 : Math.min(100, Math.max(0, Number(v) || 0)); } catch { return 80; }
-}
 
 function pintarVolumen() {
   el.perillaGiro.setAttribute('transform', `rotate(${(-135 + 270 * (e.volumen / 100)).toFixed(1)} 100 100)`);
@@ -771,19 +317,6 @@ function pintarVolumen() {
   el.perilla.setAttribute('aria-valuenow', String(e.volumen));
   el.perilla.setAttribute('aria-valuetext', `${e.volumen} %`);
 }
-
-function aplicarVolumen() {
-  audio.volume = e.volumen / 100;
-  if (e.iframe && e.conectado) ordenarConArgs('setVolume', [e.volumen]);
-}
-
-function ponerVolumen(v) {
-  e.volumen = Math.min(100, Math.max(0, Math.round(v)));
-  pintarVolumen();
-  aplicarVolumen();
-  try { localStorage.setItem('estudiofm.volumen', String(e.volumen)); } catch { /* sin almacenamiento */ }
-}
-const cambiarVolumen = (delta) => ponerVolumen(e.volumen + delta);
 
 function construirPerilla() {
   const NS = 'http://www.w3.org/2000/svg';
@@ -814,17 +347,6 @@ function enlazarPerilla() {
 }
 
 // ── Barra de posición: moverse por la canción ───────────────────────────────
-
-function totalActual() { const c = cancion(); return c && !c.envivo ? (e.duracion ?? c.duracion) : null; }
-
-function buscarEn(segundos) {
-  const total = totalActual();
-  if (!total || !hayReproductor()) return;
-  const s = Math.min(Math.max(0, segundos), total - 1);
-  e.tiempo = s;
-  pintarTiempo(true);
-  if (e.local) audio.currentTime = s; else ordenarConArgs('seekTo', [s, true]);
-}
 
 function enlazarBarra() {
   const fraccion = (clientX) => { const r = el.barra.getBoundingClientRect(); return Math.min(Math.max((clientX - r.left) / r.width, 0), 1); };
@@ -928,8 +450,8 @@ function enlazar() {
   el.pantalla.addEventListener('click', tecla(alternar));
   el.btnSiguiente.addEventListener('click', tecla(siguiente));
   el.btnAnterior.addEventListener('click', tecla(anterior));
-  el.btnBuscar.addEventListener('click', () => { e.buscar = !e.buscar; trabar(e.buscar); e.bolsa = []; memoria.guardar('buscar', e.buscar); pintar(); });
-  el.btnRepetir.addEventListener('click', () => { e.repetir = !e.repetir; trabar(e.repetir); memoria.guardar('repetir', e.repetir); pintar(); });
+  el.btnBuscar.addEventListener('click', () => { alternarBuscar(); trabar(e.buscar); });
+  el.btnRepetir.addEventListener('click', () => { alternarRepetir(); trabar(e.repetir); });
   el.btnExplorar.addEventListener('click', () => { alternarExplorar(); trabar(e.explorar); });
   el.btnEject.addEventListener('click', () => (e.abierto ? cerrarEstante() : abrirEstante()));
   el.casAnt.addEventListener('click', () => moverFoco(-1));
@@ -948,8 +470,7 @@ function enlazar() {
     const i = Number(b.dataset.i);
     cerrarEstante();   // tocar el dial con el estante abierto cancela el EJECT
     if (i === e.actual && hayReproductor() && e.fase !== 'error') { alternar(); return; }
-    e.fallidas.delete(e.canciones[i].id);
-    sintonizar(i);
+    sintonizarAMano(i);
   });
 
   document.addEventListener('keydown', (ev) => {
@@ -975,52 +496,26 @@ function enlazar() {
   enlazarAguja();
   enlazarPerilla();
   enlazarBarra();
-
-  if ('mediaSession' in navigator) {
-    const acciones = { play: reproducir, pause: pausar, nexttrack: siguiente, previoustrack: anterior };
-    for (const [nombre, fn] of Object.entries(acciones)) { try { navigator.mediaSession.setActionHandler(nombre, fn); } catch { /* acción no soportada */ } }
-  }
 }
 
 // ── Inicio ──────────────────────────────────────────────────────────────────
 
 async function iniciar() {
   ajustarEscala();
+  conectar({ pantalla: el.pantalla, pintar, pintarTiempo, pintarVolumen, anunciar, alSintonizar: moverAguja });
   enlazar();
   try {
-    const r = await fetch('songs.json', { cache: 'no-cache' });
-    if (!r.ok) throw new Error(`HTTP ${r.status}`);
-    e.casetes = armarCasetes(await r.json());
-    if (!e.casetes.length) throw new Error('la lista está vacía');
+    await cargarLista();
   } catch (err) {
     el.titulo.textContent = 'No pude cargar la lista de canciones';
     el.canal.textContent = location.protocol === 'file:' ? 'Abre la página con un servidor local' : String(err.message);
     return;
   }
-  cargarBloqueos();
   construirPerilla();
   pintarVolumen();
-  ponerCasete(Math.max(0, e.casetes.findIndex((c) => c.nombre === casetePrevio())));   // el casete de la última vez, o el primero
-  const vivas = e.canciones.map((_, i) => i).filter((i) => !falla(i));
-  const inicial = vivas.length ? (e.buscar ? vivas[Math.floor(Math.random() * vivas.length)] : vivas[0]) : 0;
-  sintonizar(inicial, { reproducir: false, sinBarrido: true });   // la aguja nace en su estación, sin barrido de arranque
+  ponerCasete(caseteDeArranque());
+  sintonizar(estacionDeArranque(), { reproducir: false, sinBarrido: true });   // la aguja nace en su estación, sin barrido de arranque
   setInterval(() => { if (e.fase === 'reproduciendo') pintarTiempo(); }, 500);
-}
-
-// songs.json trae las canciones con su grupo (el casete) y su frecuencia dentro de él.
-function armarCasetes(datos) {
-  const porNombre = new Map();
-  for (const c of datos.canciones) {
-    const nombre = c.grupo ?? 'General';
-    if (!porNombre.has(nombre)) porNombre.set(nombre, []);
-    porNombre.get(nombre).push(c);
-  }
-  const orden = (datos.grupos ?? []).map((g) => g.nombre).filter((nombre) => porNombre.has(nombre));
-  for (const nombre of porNombre.keys()) if (!orden.includes(nombre)) orden.push(nombre);
-  return orden.map((nombre) => ({
-    nombre, papel: papelDe(nombre), ultima: null,
-    canciones: porNombre.get(nombre).sort((a, b) => a.freq - b.freq),
-  }));
 }
 
 // La grabadora (admin.html) solo se ofrece si este navegador ya tiene el token.
