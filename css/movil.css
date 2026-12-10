@@ -66,7 +66,7 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 }
 
 /* ── Video ─────────────────────────────────────────── */
-.ventana { flex: none; width: min(100%, calc(28dvh * 16 / 9 + 16px)); margin-inline: auto; padding: 8px; background: var(--negro); border-radius: 10px;
+.ventana { flex: none; margin-inline: 3px; padding: 8px; background: var(--negro); border-radius: 10px;
   box-shadow: 0 0 0 3px var(--plata-oscuro), 0 8px 18px rgba(21,22,24,.22); }
 .pantalla { position: relative; aspect-ratio: 16 / 9; border-radius: 4px; overflow: hidden; background: #0B0C0E; touch-action: pan-y; }
 .pantalla iframe, .pantalla .escena-local { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
@@ -212,13 +212,23 @@ body[data-sonando="si"] .piloto { background: radial-gradient(circle at 35% 30%,
 /* Pantallas bajas (barra del navegador a la vista): se aprieta lo que se lee para que el dial entre entero. */
 @media (max-height: 809px) and (orientation: portrait) {
   .placa { height: 32px; }
-  .radio { gap: 8px; padding-block: 8px calc(8px + env(safe-area-inset-bottom)); }
-  .ventana { width: min(100%, calc(24dvh * 16 / 9 + 16px)); }
+  .radio { gap: 7px; padding-block: 8px calc(8px + env(safe-area-inset-bottom)); }
+  .lcd { padding-block: 7px 8px; }
+  .posicion, .barra { height: 34px; }
+  .riel { top: 14px; }
+  .barra b { top: 6px; }
+  .transporte .tecla { height: clamp(52px, 7.5dvh, 74px); }
+  .modos .tecla { height: clamp(46px, 6.2dvh, 58px); }
 }
 @media (max-height: 720px) and (orientation: portrait) {
   .canal { display: none; }
   .marco { min-height: 124px; }
   .est .nom { max-width: 78px; }
+}
+
+/* Muy bajas: ahí sí se achica el video, para que el dial no quede fuera. */
+@media (max-height: 679px) and (orientation: portrait) {
+  .ventana { width: min(100%, calc(22dvh * 16 / 9 + 16px)); margin-inline: auto; }
 }
 
 /* Pantalla echada: no está diseñada, pero nada queda fuera de alcance. */
