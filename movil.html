@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Estudio FM</title>
+  <meta name="description" content="Mi playlist de estudio, sintonizada como una radio.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#ECEEF0">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fuentes/archivo-variable.woff2" as="font" type="font/woff2" crossorigin>
+  <!-- El ?v= obliga al navegador a bajar los archivos nuevos: súbelo cada vez que cambies css o js. -->
+  <link rel="stylesheet" href="css/movil.css?v=3">
+  <script type="module" src="js/movil.js?v=4"></script>
+</head>
+<body data-sonando="no">
+
+<svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false">
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 5v14l12-7z"/></symbol>
+  <symbol id="i-pausa" viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></symbol>
+  <symbol id="i-anterior" viewBox="0 0 24 24"><rect x="4" y="5" width="3" height="14" rx="1"/><path d="M19 5v14L9 12z"/></symbol>
+  <symbol id="i-flecha" viewBox="0 0 24 24"><path d="M3 10.5h12V5l7 7-7 7v-5.5H3z"/></symbol>
+  <symbol id="i-siguiente" viewBox="0 0 24 24"><path d="M5 5v14l10-7z"/><rect x="17" y="5" width="3" height="14" rx="1"/></symbol>
+  <symbol id="i-eject" viewBox="0 0 24 24"><path d="M12 4l8 9H4z"/><rect x="4" y="16" width="16" height="3.5" rx="1"/></symbol>
+</svg>
+
+<div class="aparato" id="radio">
+  <header class="placa"><h1>ESTUDIO FM</h1><span class="jp" lang="ja">ステレオ・ラジオ</span></header>
+  <div class="franjas" aria-hidden="true"><i></i><i></i><i></i></div>
+
+  <main class="radio">
+    <div class="ventana">
+      <div class="pantalla" id="pantalla" data-fase="listo">
+        <div class="cubierta" aria-hidden="true">
+          <div class="cubierta-freq" id="cub-freq">--.-</div>
+          <div class="cubierta-msg" id="cub-msg">PULSA PLAY</div>
+        </div>
+      </div>
+    </div>
+
+    <section class="lcd" id="lcd" aria-label="Lo que suena">
+      <div class="lcd-gira" id="lcd-gira">
+        <div class="lcd-freq"><span id="lcd-freq">--.-</span><small><i class="piloto" aria-hidden="true"></i>MHz</small></div>
+        <div class="lcd-datos">
+          <div class="lcd-fila"><span id="lcd-casete">FM STEREO</span><span id="lcd-pos">--/--</span></div>
+          <div class="lcd-corto" id="lcd-corto">CARGANDO</div>
+          <div class="banderas">
+            <span class="on" id="f-estado">LISTO</span>
+            <span id="f-buscar">BUSCAR</span>
+            <span id="f-explorar">EXPL</span>
+            <span id="f-repetir">REP</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="ficha">
+      <h2 id="titulo">Cargando la lista…</h2>
+      <p class="canal" id="canal"></p>
+    </div>
+
+    <div class="posicion">
+      <span id="t-actual">0:00</span>
+      <div class="barra" id="barra" role="slider" tabindex="0" aria-label="Posición en la canción" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><i class="riel"><i></i></i><b aria-hidden="true"></b></div>
+      <span id="t-total">0:00</span>
+    </div>
+
+    <div class="estuche transporte" role="group" aria-label="Controles">
+      <button type="button" class="tecla" id="btn-anterior" aria-label="Anterior"><svg class="ico" aria-hidden="true"><use href="#i-anterior"/></svg></button>
+      <button type="button" class="tecla" id="btn-play" aria-label="Reproducir"><svg class="ico" aria-hidden="true"><use id="uso-play" href="#i-play"/></svg></button>
+      <button type="button" class="tecla" id="btn-siguiente" aria-label="Siguiente"><svg class="ico" aria-hidden="true"><use href="#i-siguiente"/></svg></button>
+    </div>
+
+    <div class="estuche modos" role="group" aria-label="Modos y casetes">
+      <button type="button" class="tecla luz" id="btn-buscar" aria-pressed="false">BUSCAR</button>
+      <button type="button" class="tecla luz" id="btn-explorar" aria-pressed="false">EXPLORAR</button>
+      <button type="button" class="tecla luz" id="btn-repetir" aria-pressed="false">REPETIR</button>
+      <button type="button" class="tecla" id="btn-eject" aria-expanded="false" aria-controls="casetes"><svg class="ico chico" aria-hidden="true"><use href="#i-eject"/></svg>EJECT</button>
+    </div>
+
+    <div class="marco">
+      <div class="cara-dial">
+        <div class="carril" id="carril-dial">
+          <div class="pista-banda" id="pista-banda">
+            <ol class="banda" id="banda" aria-label="Estaciones"></ol>
+            <div class="aguja" id="aguja" aria-hidden="true"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Casetes: sube sobre la radio al pulsar EJECT. La música sigue. -->
+<section class="casetes" id="casetes" aria-label="Casetes" inert>
+  <header class="suena" id="suena">
+    <div class="mini"><i class="piloto" aria-hidden="true"></i><b id="mini-freq">--.-</b><span id="mini-texto"></span></div>
+  </header>
+  <div class="franjas" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="rotulo" id="rotulo">
+    <span>CASETES · <b id="n-casetes">0</b></span>
+    <span class="desliza">DESLIZA <svg class="flecha izq" aria-hidden="true"><use href="#i-flecha"/></svg><svg class="flecha" aria-hidden="true"><use href="#i-flecha"/></svg></span>
+  </div>
+  <div class="carril carrusel" id="carril-casetes"><ol class="fila-casetes" id="fila-casetes"></ol></div>
+  <div class="puntos" id="puntos" aria-hidden="true"></div>
+  <div class="jcard">
+    <div class="jc-cab">
+      <h2 id="jc-nombre"></h2>
+      <p id="jc-sub"></p>
+      <div class="jc-franjas" aria-hidden="true"><i></i><i></i><i></i></div>
+    </div>
+    <ol class="pistas" id="pistas"></ol>
+  </div>
+  <div class="estuche pie"><button type="button" class="tecla" id="btn-insertar">INSERTAR</button></div>
+</section>
+
+<p class="solo-lectores" id="estado-sr" role="status"></p>
+<noscript><p class="sin-js">Estudio FM necesita JavaScript para sintonizar las estaciones.</p></noscript>
+</body>
+</html>
