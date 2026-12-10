@@ -416,10 +416,11 @@ async function insertar(indice, pista) {
   } finally { e.insertando = false; }
 }
 
-// Los casetes quedan a la izquierda de la radio: se traen deslizando a la derecha (como EJECT) y se
-// devuelven deslizando a la izquierda, con la pantalla siguiendo al dedo.
-// signo: +1 para traerlos, -1 para devolverlos. excluir: zonas donde el dedo en horizontal ya hace otra cosa.
-function enlazarLado(zona, signo, excluir) {
+// Los casetes quedan a la derecha de la radio: se traen deslizando el dedo hacia la izquierda (como EJECT) y se
+// devuelven deslizándolo hacia la derecha, con la pantalla siguiendo al dedo.
+// abre: true para traerlos, false para devolverlos. excluir: zonas donde el dedo en horizontal ya hace otra cosa.
+function enlazarLado(zona, abre, excluir) {
+  const sentido = abre ? -1 : 1;
   let inicio = null, arrastrando = false, arrastro = false;
   const soltarPantalla = () => { el.casetes.classList.remove('arrastrando'); el.casetes.style.transform = ''; };
   zona.addEventListener('pointerdown', (ev) => {
@@ -428,25 +429,25 @@ function enlazarLado(zona, signo, excluir) {
   });
   zona.addEventListener('pointermove', (ev) => {
     if (inicio?.id !== ev.pointerId) return;
-    const dx = (ev.clientX - inicio.x) * signo, dy = Math.abs(ev.clientY - inicio.y);
+    const dx = (ev.clientX - inicio.x) * sentido, dy = Math.abs(ev.clientY - inicio.y);
     if (!arrastrando) {
       if (dy > 12 && dy > Math.abs(dx)) { inicio = null; return; }   // va en vertical: no es este gesto
       if (dx < 14 || dx < dy * 1.4) return;
       arrastrando = arrastro = true;
-      if (signo > 0) prepararCasetes();
+      if (abre) prepararCasetes();
       el.casetes.classList.add('arrastrando');
     }
     const ancho = el.casetes.offsetWidth, d = Math.min(Math.max(dx, 0), ancho);
-    el.casetes.style.transform = `translateX(${signo > 0 ? d - ancho : -d}px)`;
+    el.casetes.style.transform = `translateX(${abre ? ancho - d : d}px)`;
   });
   zona.addEventListener('pointerup', (ev) => {
     if (inicio?.id !== ev.pointerId || !arrastrando) { inicio = null; return; }
     // Basta un cuarto de pantalla, o un deslizamiento corto y rápido.
-    const dx = (ev.clientX - inicio.x) * signo;
+    const dx = (ev.clientX - inicio.x) * sentido;
     const completa = dx > el.casetes.offsetWidth / 4 || (dx > 40 && dx / (ev.timeStamp - inicio.t) > .5);
     inicio = null;
     arrastrando = false;
-    if (completa) { if (signo > 0) abrirCasetes(); else cerrarCasetes(); }
+    if (completa) { if (abre) abrirCasetes(); else cerrarCasetes(); }
     soltarPantalla();
     setTimeout(() => { arrastro = false; }, 0);
   });
@@ -459,8 +460,8 @@ function enlazarCasetes() {
   el.btnEject.addEventListener('click', abrirCasetes);
   el.btnInsertar.addEventListener('click', () => insertar(e.foco));
   addEventListener('popstate', () => ocultarCasetes());
-  enlazarLado(el.radio, +1, '.ventana, .lcd, .posicion, .marco');   // ahí el dedo cambia de estación, mueve la barra o el dial
-  enlazarLado(el.casetes, -1, '.carrusel');                          // ahí cambia de casete
+  enlazarLado(el.radio, true, '.ventana, .lcd, .posicion, .marco');   // ahí el dedo cambia de estación, mueve la barra o el dial
+  enlazarLado(el.casetes, false, '.carrusel');                          // ahí cambia de casete
   addEventListener('keydown', (ev) => { if (ev.key === 'Escape') cerrarCasetes(); });
   enlazarGesto(el.suena, { abajo: () => cerrarCasetes() });
   enlazarGesto(el.rotulo, { abajo: () => cerrarCasetes() });
