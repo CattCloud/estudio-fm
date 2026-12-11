@@ -3,25 +3,13 @@
 //   1. Un audio en silencio mantiene viva la reproducción entre una canción y la siguiente, para que
 //      Android no la dé por terminada.
 //   2. La notificación del sistema recibe el título y la portada de cada canción.
-//   3. Si la canción nueva se pausa sola estando fuera, se le pide play una vez.
-//   4. REGISTRO temporal: qué pasó y quién pidió pausa. Quitarlo cuando el fallo esté resuelto.
+//   3. Los botones de la notificación y de los audífonos (play, pausa, anterior, siguiente) mandan en la radio.
+//   4. Si la canción nueva se pausa sola estando fuera, se le pide play una vez.
 
 import { e, cancion, freqTexto, alternar, siguiente, anterior } from './motor.js?v=1';
 
-const CLAVE_REGISTRO = 'estudiofm.registro';
-const LINEAS = 120;
 const VENTANA_REINTENTO_MS = 20000;   // una pausa tan cerca del cambio de canción no la pidió nadie
-const ORIGEN_YT = 'https://www.youtube-nocookie.com';
-const ESTADOS_YT = { '-1': 'sin empezar', 0: 'terminó', 1: 'suena', 2: 'PAUSA', 3: 'cargando', 5: 'en cola' };
-
-function anotar(texto) {
-  const hora = new Date().toLocaleTimeString('es-PE', { hour12: false });
-  try {
-    const lineas = JSON.parse(localStorage.getItem(CLAVE_REGISTRO) || '[]');
-    lineas.push(`${hora} ${document.hidden ? '[fuera] ' : ''}${texto}`);
-    localStorage.setItem(CLAVE_REGISTRO, JSON.stringify(lineas.slice(-LINEAS)));
-  } catch { /* sin almacenamiento */ }
-}
+const CADA_MANDO_MS = 5000;           // cada cuánto se recupera el mando mientras suena
 
 // ── El silencio ────────────────────────────────────────────────────────────
 
@@ -40,17 +28,29 @@ function crearSilencio() {
   return audio;
 }
 
-const silencio = crearSilencio();
+// Dos iguales: Firefox obedece a la página donde algo EMPEZÓ a sonar al último, y el reproductor de YouTube
+// vive en otra. Para recuperar el mando arranca el que estaba quieto y recién entonces se apaga el otro.
+const silencios = [crearSilencio(), crearSilencio()];
+let turno = 0;
 let pausaPedida = false;     // la pausa la pidió alguien: dedo en la app o botón de la notificación
-let loPauso = false;         // para distinguir nuestra pausa del silencio de una del sistema
-let idActual = '', faseActual = '', cambio = 0, reintentado = false;
+let idActual = '', faseActual = '', cambio = 0, reintentado = false, relojMando = 0;
 
-silencio.addEventListener('pause', () => { if (!loPauso) anotar('silencio: lo pausó el sistema'); loPauso = false; });
+const quiereSilencio = () => !e.local && e.fase !== 'listo' && !pausaPedida;
 
 function ajustarSilencio() {
-  const quiere = !e.local && e.fase !== 'listo' && !pausaPedida;
-  if (quiere && silencio.paused) silencio.play().catch((err) => anotar(`silencio: no arrancó (${err.name})`));
-  else if (!quiere && !silencio.paused) { loPauso = true; silencio.pause(); }
+  if (!quiereSilencio()) silencios.forEach((s) => s.pause());
+  else if (silencios.every((s) => s.paused)) silencios[turno].play().catch(() => { /* sin gesto todavía: arranca con el próximo play */ });
+}
+
+function tomarElMando() {
+  if (e.fase !== 'reproduciendo' || !quiereSilencio()) return;
+  const viejo = silencios[turno], nuevo = silencios[1 - turno];
+  if (!nuevo.paused) { turno = 1 - turno; viejo.pause(); return; }   // quedaron los dos sonando: basta con uno
+  nuevo.play().then(() => {
+    if (!quiereSilencio()) { nuevo.pause(); return; }
+    viejo.pause();
+    turno = 1 - turno;
+  }).catch(() => { /* el que ya sonaba sigue */ });
 }
 
 // ── Notificación del sistema ───────────────────────────────────────────────
@@ -69,77 +69,39 @@ function ponerNotificacion() {
 function revisar() {
   const c = cancion();
   if (!c) return;
-  if (c.id !== idActual) { idActual = c.id; cambio = Date.now(); reintentado = false; anotar(`canción: ${c.corto}`); }
+  if (c.id !== idActual) { idActual = c.id; cambio = Date.now(); reintentado = false; }
   if (e.fase !== faseActual) {
     faseActual = e.fase;
-    anotar(`radio: ${e.fase}${e.mensaje ? ` (${e.mensaje})` : ''}`);
     if (e.fase === 'pausa') {
       if (!document.hidden) pausaPedida = true;   // en pantalla, la pausa es tuya
       else if (!pausaPedida && !reintentado && Date.now() - cambio < VENTANA_REINTENTO_MS) {
         reintentado = true;
-        setTimeout(() => { if (e.fase === 'pausa' && !pausaPedida) { anotar('reintento: play'); alternar(); } }, 800);
+        setTimeout(() => { if (e.fase === 'pausa' && !pausaPedida) alternar(); }, 800);
       }
     } else if (e.fase === 'reproduciendo' || e.fase === 'cargando') pausaPedida = false;
   }
   ajustarSilencio();
   ponerNotificacion();
-}
-
-// ── Registro en pantalla (temporal) ────────────────────────────────────────
-
-function montarRegistro() {
-  const boton = document.createElement('button');
-  boton.type = 'button';
-  boton.className = 'ver-registro';
-  boton.textContent = 'LOG';
-  boton.setAttribute('aria-label', 'Ver el registro');
-  document.querySelector('.marca-rec').append(boton);
-
-  const hoja = document.createElement('dialog');
-  hoja.className = 'registro';
-  hoja.innerHTML = '<pre></pre><div class="estuche"><button type="button" class="tecla" data-r="borrar">BORRAR</button><button type="button" class="tecla" data-r="cerrar">CERRAR</button></div>';
-  document.body.append(hoja);
-  const pintar = () => {
-    let lineas = [];
-    try { lineas = JSON.parse(localStorage.getItem(CLAVE_REGISTRO) || '[]'); } catch { /* sin almacenamiento */ }
-    hoja.querySelector('pre').textContent = lineas.join('\n') || 'Sin nada anotado todavía.';
-  };
-  boton.addEventListener('click', () => { pintar(); hoja.showModal(); const pre = hoja.querySelector('pre'); pre.scrollTop = pre.scrollHeight; });
-  hoja.addEventListener('click', (ev) => {
-    const accion = ev.target.closest('[data-r]')?.dataset.r;
-    if (accion === 'borrar') { localStorage.removeItem(CLAVE_REGISTRO); pintar(); }
-    else if (accion === 'cerrar') hoja.close();
-  });
+  if (e.fase === 'reproduciendo') { clearTimeout(relojMando); relojMando = setTimeout(tomarElMando, 800); }
 }
 
 // ── Arranque ───────────────────────────────────────────────────────────────
 
-// Va después de conectar(): reemplaza los controles del sistema por unos que quedan anotados.
+// Va después de conectar(): reemplaza los controles del sistema por unos que saben si la pausa fue pedida.
 export function iniciarSegundoPlano() {
-  if ('mediaSession' in navigator) {
-    const sonando = () => e.fase === 'reproduciendo' || e.fase === 'cargando';
-    const acciones = {
-      play: () => { pausaPedida = false; if (!sonando()) alternar(); },
-      pause: () => { pausaPedida = true; if (sonando()) alternar(); else ajustarSilencio(); },
-      nexttrack: () => { pausaPedida = false; siguiente(); },
-      previoustrack: () => { pausaPedida = false; anterior(); },
-    };
-    for (const [nombre, fn] of Object.entries(acciones)) {
-      try { navigator.mediaSession.setActionHandler(nombre, () => { anotar(`SISTEMA pide ${nombre}`); fn(); }); } catch { /* acción no soportada */ }
-    }
+  try { localStorage.removeItem('estudiofm.registro'); } catch { /* sin almacenamiento */ }   // restos del registro de prueba
+  if (!('mediaSession' in navigator)) return;
+  setInterval(tomarElMando, CADA_MANDO_MS);
+  const sonando = () => e.fase === 'reproduciendo' || e.fase === 'cargando';
+  const acciones = {
+    play: () => { pausaPedida = false; if (!sonando()) alternar(); },
+    pause: () => { pausaPedida = true; if (sonando()) alternar(); else ajustarSilencio(); },
+    nexttrack: () => { pausaPedida = false; siguiente(); },
+    previoustrack: () => { pausaPedida = false; anterior(); },
+  };
+  for (const [nombre, fn] of Object.entries(acciones)) {
+    try { navigator.mediaSession.setActionHandler(nombre, fn); } catch { /* acción no soportada */ }
   }
-  document.addEventListener('visibilitychange', () => anotar(document.hidden ? '— sales de la app' : '— vuelves a la app'));
-  let ultimo = null;
-  addEventListener('message', (ev) => {
-    if (ev.origin !== ORIGEN_YT) return;
-    let d; try { d = typeof ev.data === 'string' ? JSON.parse(ev.data) : ev.data; } catch { return; }
-    const estado = d?.event === 'onStateChange' ? d.info : d?.info?.playerState;
-    if (typeof estado !== 'number' || estado === ultimo) return;
-    ultimo = estado;
-    anotar(`reproductor: ${ESTADOS_YT[estado] ?? estado}`);
-  });
-  montarRegistro();
-  anotar('— se abre Estudio FM');
 }
 
 export const alPintar = () => queueMicrotask(revisar);

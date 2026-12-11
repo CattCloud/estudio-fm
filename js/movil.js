@@ -5,7 +5,7 @@
 
 import { sonar } from './sonido.js?v=1';
 import { casete } from './casete.js?v=1';
-import { iniciarSegundoPlano, alPintar } from './segundo-plano.js?v=1';
+import { iniciarSegundoPlano, alPintar } from './segundo-plano.js?v=3';
 import {
   e, conectar, cargarLista, caseteDeArranque, estacionDeArranque, elegirCasete, estacionInicial,
   cancion, n, casetePuesto, falla, formato, dosDigitos, freqTexto, duracionTexto, rangoTexto, progresoCinta,
