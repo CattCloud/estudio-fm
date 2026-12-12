@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-12T01:01:15.707Z",
+  "actualizado": "2026-12-12T01:10:38.425Z",
   "grupos": [
     {
       "nombre": "General",
@@ -703,6 +703,16 @@
       "corto": "REVENGE Mega Slowed",
       "canal": "Play Beat",
       "duracion": 159,
+      "envivo": false
+    },
+    {
+      "id": "GNxGAPYi01g",
+      "grupo": "Phonk",
+      "freq": 101.3,
+      "titulo": "BATIDAO FUNK (homage funk + no batidao)",
+      "corto": "BATIDAO FUNK",
+      "canal": "Rezcaze",
+      "duracion": 121,
       "envivo": false
     },
     {
