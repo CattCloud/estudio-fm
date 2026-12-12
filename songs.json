@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-12T01:10:38.425Z",
+  "actualizado": "2026-12-12T01:15:20.315Z",
   "grupos": [
     {
       "nombre": "General",
@@ -713,6 +713,16 @@
       "corto": "BATIDAO FUNK",
       "canal": "Rezcaze",
       "duracion": 121,
+      "envivo": false
+    },
+    {
+      "id": "aVrxbSbyIgU",
+      "grupo": "Phonk",
+      "freq": 102.5,
+      "titulo": "BATIDAO FUNK (SUPER SLOWED) - ZXKAI x Rezcaze x MC Kaique SP x KINGXND",
+      "corto": "BATIDAO FUNK",
+      "canal": "Phonk Time",
+      "duracion": 151,
       "envivo": false
     },
     {
