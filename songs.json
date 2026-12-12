@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-12T00:41:56.740Z",
+  "actualizado": "2026-12-12T00:42:27.483Z",
   "grupos": [
     {
       "nombre": "General",
@@ -683,6 +683,16 @@
       "corto": "NCTS · Next!",
       "canal": "TheGoodVibe",
       "duracion": 103,
+      "envivo": false
+    },
+    {
+      "id": "mbSp4gsKaU0",
+      "grupo": "Phonk",
+      "freq": 98.9,
+      "titulo": "REVENGE ( Super Slowed ) -1HXSX,wnorg17 | Most Viral Phonk Songs 2026 | AURA FARMING PHONK",
+      "corto": "REVENGE",
+      "canal": "1HXSX",
+      "duracion": 122,
       "envivo": false
     },
     {
