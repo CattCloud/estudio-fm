@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-07T14:17:56.287Z",
+  "actualizado": "2026-12-12T00:37:58.513Z",
   "grupos": [
     {
       "nombre": "General",
@@ -683,6 +683,16 @@
       "corto": "NCTS · Next!",
       "canal": "TheGoodVibe",
       "duracion": 103,
+      "envivo": false
+    },
+    {
+      "id": "20WBpmBe3QU",
+      "grupo": "Phonk",
+      "freq": 98.9,
+      "titulo": "REVENGE",
+      "corto": "REVENGE",
+      "canal": "SUKA.",
+      "duracion": 342,
       "envivo": false
     },
     {
