@@ -15,7 +15,9 @@ export const GRUPO_SUELTAS = 'General';
 export const MAX_NOMBRE_CASETE = 30;
 
 // Canciones que suenan desde audios/ y escenas/ (YouTube no deja incrustarlas). Agregar una exige bajar su audio a mano.
-export const LOCALES = new Set(['GlmwkPdkaN4', 'LQrKQVAQ_Q4', 'FNSPlshRE_k']);
+export const LOCALES = new Set(['GlmwkPdkaN4', 'LQrKQVAQ_Q4', 'FNSPlshRE_k', 'MortalsLoop']);
+// Las que no existen en YouTube (audio armado a mano): su portada es escenas/<id>.jpg.
+export const PROPIAS = new Set(['MortalsLoop']);
 
 const aDecimas = (f) => Math.round(f * 10);
 const aFreq = (d) => d / 10;

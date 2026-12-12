@@ -6,7 +6,8 @@
 //   3. Los botones de la notificación y de los audífonos (play, pausa, anterior, siguiente) mandan en la radio.
 //   4. Si la canción nueva se pausa sola estando fuera, se le pide play una vez.
 
-import { e, cancion, freqTexto, alternar, siguiente, anterior } from './motor.js?v=1';
+import { e, cancion, freqTexto, alternar, siguiente, anterior } from './motor.js?v=2';
+import { PROPIAS } from './lista.js?v=2';
 
 const VENTANA_REINTENTO_MS = 20000;   // una pausa tan cerca del cambio de canción no la pidió nadie
 const CADA_MANDO_MS = 5000;           // cada cuánto se recupera el mando mientras suena
@@ -60,7 +61,8 @@ function ponerNotificacion() {
   if (!c || !('mediaSession' in navigator) || typeof MediaMetadata === 'undefined') return;
   navigator.mediaSession.metadata = new MediaMetadata({
     title: c.titulo, artist: c.canal, album: `Estudio FM · ${freqTexto(c)} FM`,
-    artwork: [{ src: `https://i.ytimg.com/vi/${c.id}/hqdefault.jpg`, sizes: '480x360', type: 'image/jpeg' }],
+    artwork: [PROPIAS.has(c.id) ? { src: `escenas/${c.id}.jpg`, sizes: '640x360', type: 'image/jpeg' }
+      : { src: `https://i.ytimg.com/vi/${c.id}/hqdefault.jpg`, sizes: '480x360', type: 'image/jpeg' }],
   });
   if (e.fase === 'cargando') navigator.mediaSession.playbackState = 'playing';   // entre canciones no se declara detenida
 }

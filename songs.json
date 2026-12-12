@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-12T01:15:20.315Z",
+  "actualizado": "2026-12-12T02:49:41.165Z",
   "grupos": [
     {
       "nombre": "General",
@@ -723,6 +723,16 @@
       "corto": "BATIDAO FUNK",
       "canal": "Phonk Time",
       "duracion": 151,
+      "envivo": false
+    },
+    {
+      "id": "MortalsLoop",
+      "grupo": "Phonk",
+      "freq": 103.7,
+      "titulo": "Mortals - Warriyo (Best Part) [Slowed] · bucle",
+      "corto": "Mortals",
+      "canal": "Warriyo",
+      "duracion": 206,
       "envivo": false
     },
     {

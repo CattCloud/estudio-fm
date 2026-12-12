@@ -3,9 +3,9 @@
 // mantener pulsada una canción. La lectura, los cambios y la prueba viven en grabadora.js, que comparte con la PC.
 
 import { casete, papelDe } from './casete.js?v=1';
-import * as L from './lista.js?v=1';
+import * as L from './lista.js?v=2';
 import * as GH from './github.js?v=1';
-import * as G from './grabadora.js?v=1';
+import * as G from './grabadora.js?v=2';
 
 const $ = (id) => document.getElementById(id);
 const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);

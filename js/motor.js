@@ -9,7 +9,7 @@
 
 import { cintaGirando } from './sonido.js?v=1';
 import { papelDe } from './casete.js?v=1';
-import { LOCALES } from './lista.js?v=1';
+import { LOCALES } from './lista.js?v=2';
 
 const ORIGEN_YT = 'https://www.youtube-nocookie.com';
 const SEGUNDOS_EXPLORAR = 15;

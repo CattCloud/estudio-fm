@@ -5,13 +5,13 @@
 
 import { sonar } from './sonido.js?v=1';
 import { casete } from './casete.js?v=1';
-import { iniciarSegundoPlano, alPintar } from './segundo-plano.js?v=3';
+import { iniciarSegundoPlano, alPintar } from './segundo-plano.js?v=4';
 import {
   e, conectar, cargarLista, caseteDeArranque, estacionDeArranque, elegirCasete, estacionInicial,
   cancion, n, casetePuesto, falla, formato, dosDigitos, freqTexto, duracionTexto, rangoTexto, progresoCinta,
   sintonizar, sintonizarAMano, siguiente, anterior, hayReproductor, alternar,
   alternarBuscar, alternarRepetir, alternarExplorar, ponerVolumen, totalActual, buscarEn,
-} from './motor.js?v=1';
+} from './motor.js?v=2';
 
 const $ = (id) => document.getElementById(id);
 const el = {

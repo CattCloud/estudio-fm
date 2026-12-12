@@ -3,9 +3,9 @@
 // La lectura, los cambios y la prueba del enlace viven en grabadora.js, que comparte con la grabadora del celular.
 
 import { casete, papelDe } from './casete.js?v=1';
-import * as L from './lista.js?v=1';
+import * as L from './lista.js?v=2';
 import * as GH from './github.js?v=1';
-import * as G from './grabadora.js?v=1';
+import * as G from './grabadora.js?v=2';
 import { qrcode } from './qrcode.js?v=1';
 
 const $ = (id) => document.getElementById(id);

@@ -1,7 +1,7 @@
 // Estudio FM · lo que comparten las dos grabadoras (admin.js en PC, admin-movil.js en el celular):
 // la lectura inicial de la lista, los cambios en el repo y la prueba del enlace. No dibuja nada.
 
-import * as L from './lista.js?v=1';
+import * as L from './lista.js?v=2';
 import * as GH from './github.js?v=1';
 
 const ORIGEN_YT = 'https://www.youtube-nocookie.com';
