@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-12T00:42:27.483Z",
+  "actualizado": "2026-12-12T00:45:25.170Z",
   "grupos": [
     {
       "nombre": "General",
@@ -693,6 +693,16 @@
       "corto": "REVENGE",
       "canal": "1HXSX",
       "duracion": 122,
+      "envivo": false
+    },
+    {
+      "id": "V19uiK0FPfg",
+      "grupo": "Phonk",
+      "freq": 100.1,
+      "titulo": "Revenge (Mega Slowed + Reverb) | Deep Bass | Ultimate Night Drive Mix 🎧🔥",
+      "corto": "REVENGE Mega Slowed",
+      "canal": "Play Beat",
+      "duracion": 159,
       "envivo": false
     },
     {
