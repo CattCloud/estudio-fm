@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-12T00:59:56.183Z",
+  "actualizado": "2026-12-12T01:01:15.707Z",
   "grupos": [
     {
       "nombre": "General",
@@ -633,6 +633,16 @@
       "corto": "Tuca Donka",
       "canal": "GANGSTER CITY",
       "duracion": 224,
+      "envivo": false
+    },
+    {
+      "id": "q-X0vbl5GGc",
+      "grupo": "Phonk",
+      "freq": 92.9,
+      "titulo": "X-COOL! (Ultra Slowed/Best Part!) By tienanh109, HDN & MC K3[Edit Audio]",
+      "corto": "X-COOL!",
+      "canal": "Reaxkz",
+      "duracion": 75,
       "envivo": false
     },
     {
