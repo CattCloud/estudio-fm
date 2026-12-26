@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Aprender · Estudio FM</title>
+  <meta name="description" content="Mis videos de aprendizaje en una videocasetera.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#ECEEF0">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="iconos/icono-192.png">
+  <link rel="preload" href="fuentes/archivo-variable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/aprender-base.css?v=1">
+  <link rel="stylesheet" href="css/aprender-movil.css?v=1">
+  <script type="module" src="js/aprender-movil.js?v=1"></script>
+  <script type="module" src="js/aprender.js?v=1"></script>
+</head>
+<body data-equipo="movil" data-sonando="no">
+<svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false">
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 5v14l12-7z"/></symbol>
+  <symbol id="i-pausa" viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></symbol>
+  <symbol id="i-anterior" viewBox="0 0 24 24"><rect x="4" y="5" width="3" height="14" rx="1"/><path d="M19 5v14L9 12z"/></symbol>
+  <symbol id="i-siguiente" viewBox="0 0 24 24"><path d="M5 5v14l10-7z"/><rect x="17" y="5" width="3" height="14" rx="1"/></symbol>
+  <symbol id="i-menos" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="3"/></symbol>
+  <symbol id="i-mas" viewBox="0 0 24 24"><path d="M10.5 5h3v5.5H19v3h-5.5V19h-3v-5.5H5v-3h5.5z"/></symbol>
+  <symbol id="i-izq" viewBox="0 0 24 24"><path d="M16 5v14L7 12z"/></symbol>
+  <symbol id="i-der" viewBox="0 0 24 24"><path d="M8 5v14l9-7z"/></symbol>
+</svg>
+<main class="aparato">
+  <header class="barra-m"><h1>ESTUDIO FM</h1><nav class="sel" aria-label="Sección"><a href="movil.html">MÚSICA</a><a href="#" aria-current="page">APRENDER</a></nav></header>
+  <div class="franjas" aria-hidden="true"></div>
+  <div class="riel">
+    <section class="v repro" aria-label="Reproductor">
+      <div class="tele"><div class="tubo"><div class="pantalla" id="pantalla" data-fase="vacio"><div class="cubierta" aria-hidden="true"><p id="cub-msg">CARGANDO</p><p id="cub-titulo"></p></div></div></div><div class="tele-pie" aria-hidden="true"><i class="rejilla"></i><b>ESTUDIO FM</b><i class="luz"></i></div></div>
+      <div class="vcr">
+        <div class="ranura"><span class="lomo" id="puesta" hidden></span></div>
+        <div class="pos"><span data-t>0:00</span><input type="range" id="pos" min="0" max="1" value="0" step="1" aria-label="Posición en la cinta"><span data-total>0:00</span></div>
+        <div class="teclas transporte" role="group" aria-label="Controles"><button type="button" class="tecla" data-prev aria-label="Cinta anterior"><svg aria-hidden="true"><use href="#i-anterior"/></svg></button><button type="button" class="tecla" data-play aria-label="Reproducir"><svg aria-hidden="true"><use href="#i-play"/></svg></button><button type="button" class="tecla" data-next aria-label="Cinta siguiente"><svg aria-hidden="true"><use href="#i-siguiente"/></svg></button></div>
+        <div class="vel-m"><div><span class="rot">VELOCIDAD</span><strong class="lectura" data-vel></strong></div>
+          <div class="vels" role="group" aria-label="Velocidad">
+          <button type="button" class="tecla" data-paso="-0.05" aria-label="Más lento"><svg aria-hidden="true"><use href="#i-menos"/></svg></button>
+          <div><input type="range" class="fader" id="vel" min="0.5" max="2" step="0.05" value="1" aria-label="Velocidad"><div class="marcas"><button type="button" data-v="0.5">0.5×</button><button type="button" data-v="1">1×</button><button type="button" data-v="1.5">1.5×</button><button type="button" data-v="2">2×</button></div></div>
+          <button type="button" class="tecla" data-paso="0.05" aria-label="Más rápido"><svg aria-hidden="true"><use href="#i-mas"/></svg></button>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="v" aria-label="Estante">
+      <div class="suena"><div><strong data-titulo>Sin cinta</strong><small><span data-t>0:00</span> / <span data-total>0:00</span></small></div><button type="button" class="tecla" data-play aria-label="Reproducir"><svg aria-hidden="true"><use href="#i-play"/></svg></button></div>
+      <div class="carr" id="carr" role="group"></div>
+      <div class="pila" id="pila"></div>
+    </section>
+  </div>
+  <p class="solo-lectores" id="estado-sr" role="status"></p>
+</main>
+<noscript><p>Aprender necesita JavaScript.</p></noscript>
+</body>
+</html>

@@ -246,3 +246,9 @@ body[data-sonando="si"] .piloto { background: radial-gradient(circle at 35% 30%,
 @media (prefers-reduced-motion: reduce) {
   .casetes, .casetes.abierta, .cubierta, .cas, .aguja { transition: none; }
 }
+
+/* selector de sección en la placa */
+.secciones { display: flex; gap: 3px; padding: 3px; background: var(--negro); border-radius: 5px; }
+.secciones a { position: relative; display: grid; place-items: center; height: clamp(24px, 3.6dvh, 30px); padding: 0 10px; border-radius: 3px; color: var(--negro); text-decoration: none; font: 800 11px/1 Archivo; letter-spacing: .08em; background: linear-gradient(#ECEEF0, #A9AFB6); box-shadow: inset 0 -3px 0 rgba(0,0,0,.18); }
+.secciones a::after { content: ""; position: absolute; inset: -8px 0; }
+.secciones a[aria-current] { background: linear-gradient(#A9AFB6, #D3D7DC); box-shadow: inset 0 3px 6px rgba(0,0,0,.35); color: var(--rojo-texto); }

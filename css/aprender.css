@@ -1,0 +1,40 @@
+/* Estudio FM · Aprender · PC: escena fija de 1920 × 1050 escalada a la ventana */
+html, body { overflow: hidden; }
+.escena { position: absolute; left: 50%; top: 50%; width: var(--ancho, 1920px); height: 1050px; transform: translate(-50%, -50%) scale(var(--escala, 1)); }
+.escena > .franjas { position: absolute; inset: 0 0 auto; height: 18px; }
+.caja { position: relative; width: 1920px; height: 1050px; margin-inline: auto; }
+.abs { position: absolute; }
+
+.tele { left: 48px; top: 44px; width: 1130px; height: 664px; border-radius: 22px 22px 14px 14px; background: linear-gradient(180deg, #33363B, #1B1D20 12%, #151618); box-shadow: 0 18px 34px rgba(21,22,24,.42), inset 0 2px 0 rgba(255,255,255,.22); }
+.tubo { left: 78px; top: 74px; width: 944px; height: 594px; border-radius: 30px; background: #08090A; padding: 26px; box-shadow: inset 0 0 0 3px #3A3D42, inset 0 10px 24px #000; }
+.tubo .pantalla { width: 100%; height: 100%; border-radius: 26px / 22px; }
+.tubo .pantalla::after { content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none; border-radius: inherit; box-shadow: inset 0 0 40px rgba(0,0,0,.45); background: linear-gradient(155deg, rgba(255,255,255,.1), transparent 24%); }
+.rejilla { left: 1046px; top: 90px; width: 106px; height: 330px; border-radius: 6px; background: radial-gradient(circle, #050506 0 2.6px, transparent 3.1px) 0 0 / 11px 11px; }
+.claro { color: #E9EAEC; }
+.mandos-tv { left: 1042px; top: 456px; width: 116px; }
+.mandos-tv input { margin-top: 6px; }
+.marca-tv { left: 1042px; top: 600px; font: italic 900 19px/1.05 Archivo; }
+
+.vcr { left: 48px; top: 728px; width: 1130px; height: 296px; border-radius: 10px; background: linear-gradient(180deg, #F4F5F6, #D3D7DC 30%, #B7BDC4); box-shadow: 0 0 0 3px var(--negro), 0 16px 26px rgba(21,22,24,.4), inset 0 2px 0 #fff; }
+.ranura { left: 78px; top: 752px; width: 560px; height: 122px; border-radius: 6px; background: #08090A; overflow: hidden; box-shadow: inset 0 8px 14px #000, 0 0 0 3px #8D9299; }
+#puesta { position: absolute; inset: 22px 20px 12px; width: auto; }
+.lomo::before { left: 16px; width: 16px; }
+.lomo .et { inset: 12px 18px 12px 46px; gap: 14px; padding: 0 16px 0 34px; font: 800 19px/1.15 Archivo; background: linear-gradient(90deg, var(--c) 0 16px, var(--crema) 16px); }
+.lomo small { font: 700 14px/1.3 Archivo; }
+.vfd { left: 670px; top: 752px; width: 478px; height: 122px; border-radius: 6px; background: #0C1210; color: #9FE0C0; padding: 14px 20px; box-shadow: inset 0 3px 10px #000, 0 0 0 3px #8D9299; font: 400 24px/1 VT323; }
+.vfd div { display: flex; justify-content: space-between; }
+.vfd strong { font: 400 74px/.95 VT323; }
+.vfd .total { position: absolute; right: 20px; bottom: 16px; }
+.barra-pos { left: 78px; top: 884px; width: 1070px; }
+.transporte { left: 78px; top: 926px; width: 420px; }
+.rot-vel { left: 530px; top: 936px; }
+.velocidad { left: 672px; top: 928px; width: 470px; }
+
+.marca { left: 1214px; top: 46px; width: 658px; display: flex; align-items: center; justify-content: space-between; }
+.marca h1 { font: italic 900 30px/1 Archivo; letter-spacing: -.01em; }
+.giro { left: 1214px; top: 104px; width: 658px; height: 228px; display: grid; grid-template-columns: 58px 1fr 58px; gap: 6px; padding: 6px; background: var(--negro); border-radius: 8px; }
+.giro > .tecla { height: 100%; }
+.carr { height: 216px; border-radius: 3px; }
+.pila { left: 1214px; top: 350px; width: 658px; height: 674px; display: grid; grid-auto-rows: calc((674px - 32px - 32px) / 5); align-content: start; gap: 8px; padding: 16px; border-radius: 8px; box-shadow: 0 0 0 3px var(--negro), 0 16px 26px rgba(21,22,24,.4); }
+.pila .lomo { inset: 11px 10px 7px; }
+.pila .lomo .et { inset: 10px 18px; left: 46px; }
