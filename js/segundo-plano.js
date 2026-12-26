@@ -6,7 +6,7 @@
 //   3. Los botones de la notificación y de los audífonos (play, pausa, anterior, siguiente) mandan en la radio.
 //   4. Si la canción nueva se pausa sola estando fuera, se le pide play una vez.
 
-import { e, cancion, freqTexto, alternar, siguiente, anterior } from './motor.js?v=2';
+import { e, cancion, freqTexto, alternar, siguiente, anterior } from './motor.js?v=3';
 import { PROPIAS } from './lista.js?v=2';
 
 const VENTANA_REINTENTO_MS = 20000;   // una pausa tan cerca del cambio de canción no la pidió nadie

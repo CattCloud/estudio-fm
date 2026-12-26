@@ -10,7 +10,7 @@ import {
   cancion, n, casetePuesto, falla, formato, dosDigitos, freqTexto, duracionTexto, rangoTexto, progresoCinta,
   sintonizar, sintonizarAMano, sintonizarVecina, siguiente, anterior, hayReproductor, alternar,
   alternarBuscar, alternarRepetir, alternarExplorar, ponerVolumen, cambiarVolumen, totalActual, buscarEn,
-} from './motor.js?v=2';
+} from './motor.js?v=3';
 
 const $ = (id) => document.getElementById(id);
 const el = {

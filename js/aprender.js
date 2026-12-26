@@ -1,5 +1,5 @@
 // Estudio FM · Aprender · interfaz (PC y celular comparten este archivo; cada uno tiene su HTML y su CSS).
-import { e, conectar, cargarVideos, poner, vecina, alternar, buscarEn, ponerVel, ponerVolumen, progreso, bloqueada, cajonDe } from './aprender-motor.js?v=1';
+import { e, conectar, cargarVideos, poner, vecina, alternar, buscarEn, ponerVel, ponerVolumen, progreso, bloqueada, cajonDe } from './aprender-motor.js?v=2';
 import { cajon } from './cajon.js?v=1';
 
 const $ = (q) => document.querySelector(q);

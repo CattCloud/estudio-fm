@@ -38,5 +38,7 @@ addEventListener('click', (ev) => { if (tragar) { tragar = false; ev.stopPropaga
 addEventListener('dragstart', (ev) => ev.preventDefault());
 
 document.addEventListener('cinta-puesta', () => setTimeout(() => ir(0), 120));
-document.addEventListener('cintas-listas', (ev) => ir(ev.detail.hayCinta ? 0 : 1, true));
+// Sin cinta puesta se abre en el estante, salvo que se llegue desde Música: la pantalla viaja hasta el televisor.
+const desdeMusica = document.documentElement.classList.contains('llegando');
+document.addEventListener('cintas-listas', (ev) => ir(ev.detail.hayCinta || desdeMusica ? 0 : 1, true));
 ir(0, true);

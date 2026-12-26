@@ -15,7 +15,11 @@
   <link rel="preload" href="fuentes/archivo-variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/aprender-base.css?v=1">
   <link rel="stylesheet" href="css/aprender.css?v=1">
-  <script type="module" src="js/aprender.js?v=1"></script>
+  <script type="module" src="js/aprender.js?v=2"></script>
+  <!-- Transición entre secciones: si se llega desde la otra, las piezas esperan ocultas (3 s como tope). -->
+  <script>try { const d = JSON.parse(sessionStorage.getItem('estudiofm.transicion')); if (d && Date.now() - d.t < 5000) { document.documentElement.classList.add('llegando'); setTimeout(() => document.documentElement.classList.remove('llegando'), 3000); } } catch {}</script>
+  <link rel="stylesheet" href="css/transicion.css?v=1">
+  <script type="module" src="js/transicion.js?v=1"></script>
 </head>
 <body data-equipo="pc" data-sonando="no">
 <svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false">

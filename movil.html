@@ -12,8 +12,12 @@
   <link rel="apple-touch-icon" href="iconos/icono-192.png">
   <link rel="preload" href="fuentes/archivo-variable.woff2" as="font" type="font/woff2" crossorigin>
   <!-- El ?v= obliga al navegador a bajar los archivos nuevos: súbelo cada vez que cambies css o js. -->
-  <link rel="stylesheet" href="css/movil.css?v=9">
-  <script type="module" src="js/movil.js?v=10"></script>
+  <link rel="stylesheet" href="css/movil.css?v=10">
+  <script type="module" src="js/movil.js?v=11"></script>
+  <!-- Transición entre secciones: si se llega desde la otra, las piezas esperan ocultas (3 s como tope). -->
+  <script>try { const d = JSON.parse(sessionStorage.getItem('estudiofm.transicion')); if (d && Date.now() - d.t < 5000) { document.documentElement.classList.add('llegando'); setTimeout(() => document.documentElement.classList.remove('llegando'), 3000); } } catch {}</script>
+  <link rel="stylesheet" href="css/transicion.css?v=1">
+  <script type="module" src="js/transicion.js?v=1"></script>
 </head>
 <body data-sonando="no">
 

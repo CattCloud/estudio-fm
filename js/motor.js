@@ -572,3 +572,18 @@ export function buscarEn(segundos) {
   ui.pintarTiempo(true);
   if (e.local) audio.currentTime = s; else ordenarConArgs('seekTo', [s, true]);
 }
+
+// Al cambiar de sección el volumen baja en vez de cortarse en seco (no se guarda). Con 0 ms, se repone.
+let bajada = 0;
+addEventListener('seccion-salida', (ev) => {
+  clearInterval(bajada);
+  const ms = ev.detail;
+  if (!ms) return aplicarVolumen();
+  const desde = performance.now();
+  bajada = setInterval(() => {
+    const k = Math.max(0, 1 - (performance.now() - desde) / ms);
+    audio.volume = (e.volumen / 100) * k;
+    if (e.iframe && e.conectado) ordenarConArgs('setVolume', [Math.round(e.volumen * k)]);
+    if (!k) clearInterval(bajada);
+  }, 50);
+});

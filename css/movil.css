@@ -248,7 +248,14 @@ body[data-sonando="si"] .piloto { background: radial-gradient(circle at 35% 30%,
 }
 
 /* selector de sección en la placa */
-.secciones { display: flex; gap: 3px; padding: 3px; background: var(--negro); border-radius: 5px; }
-.secciones a { position: relative; display: grid; place-items: center; height: clamp(24px, 3.6dvh, 30px); padding: 0 10px; border-radius: 3px; color: var(--negro); text-decoration: none; font: 800 11px/1 Archivo; letter-spacing: .08em; background: linear-gradient(#ECEEF0, #A9AFB6); box-shadow: inset 0 -3px 0 rgba(0,0,0,.18); }
+.secciones { display: flex; gap: 4px; padding: 3px; background: var(--negro); border-radius: 5px; }
+.secciones a { position: relative; display: grid; place-items: center; height: 32px; padding: 0 11px; border-radius: 3px; color: var(--negro); text-decoration: none; font: 800 11px/1 Archivo; letter-spacing: .08em; background: linear-gradient(#ECEEF0, #A9AFB6); box-shadow: inset 0 -4px 0 rgba(0,0,0,.18); }
 .secciones a::after { content: ""; position: absolute; inset: -8px 0; }
 .secciones a[aria-current] { background: linear-gradient(#A9AFB6, #D3D7DC); box-shadow: inset 0 3px 6px rgba(0,0,0,.35); color: var(--rojo-texto); }
+
+/* La barra de la radio es idéntica a la de Aprender: el nombre, el selector y las franjas no se mueven al cambiar de sección.
+   Solo #radio: la grabadora usa este mismo archivo. */
+#radio .placa { height: 44px; padding: 0 10px 0 16px; }
+#radio .placa h1 { letter-spacing: 0; }
+#radio > .franjas { height: 9px; }
+#radio .radio { gap: 5.5px; }

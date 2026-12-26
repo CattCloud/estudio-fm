@@ -280,3 +280,18 @@ export function ponerVolumen(v) {
   ordenar('setVolume', [e.volumen]);
   try { localStorage.setItem(CLAVE_VOLUMEN, String(e.volumen)); } catch { /* sin almacenamiento */ }
 }
+
+// Al cambiar de sección el volumen baja en vez de cortarse en seco (no se guarda). Con 0 ms, se repone.
+let bajada = 0;
+addEventListener('seccion-salida', (ev) => {
+  clearInterval(bajada);
+  const ms = ev.detail;
+  if (!ms) return ordenar('setVolume', [e.volumen]);
+  guardar();
+  const desde = performance.now();
+  bajada = setInterval(() => {
+    const k = Math.max(0, 1 - (performance.now() - desde) / ms);
+    ordenar('setVolume', [Math.round(e.volumen * k)]);
+    if (!k) clearInterval(bajada);
+  }, 50);
+});
