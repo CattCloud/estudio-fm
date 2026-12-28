@@ -311,8 +311,7 @@ body:not([data-sonando="no"]) .piloto { background: radial-gradient(circle at 35
   body[data-sonando="si"] .ranura .carrete, .banda.cambiando { animation: none; }
 }
 
-/* selector de sección: arriba a la derecha, en el mismo sitio que en Aprender (el estante de casetes lo tapa) */
-.secciones { position: absolute; top: 46px; right: calc((var(--ancho, 1920px) - 1920px) / 2 + 48px); display: flex; gap: 4px; padding: 4px; background: var(--negro); border-radius: 5px; }
+/* selector de sección: al lado del nombre, como en Aprender */
+.secciones { display: flex; gap: 4px; padding: 4px; background: var(--negro); border-radius: 5px; }
 .secciones a { display: grid; place-items: center; height: 34px; padding: 0 14px; border-radius: 3px; color: var(--negro); text-decoration: none; font: 800 12px/1 Archivo; letter-spacing: .14em; background: linear-gradient(#ECEEF0, #A9AFB6); box-shadow: inset 0 -4px 0 rgba(0,0,0,.18); }
 .secciones a[aria-current] { background: linear-gradient(#A9AFB6, #D3D7DC); box-shadow: inset 0 3px 6px rgba(0,0,0,.35); color: var(--rojo-texto); }
-.lateral { padding-top: 56px; }   /* deja el sitio al selector */

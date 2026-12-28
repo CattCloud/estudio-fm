@@ -13,13 +13,16 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="iconos/icono-192.png">
   <link rel="preload" href="fuentes/archivo-variable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fuentes/archivo-italic-900.woff2" as="font" type="font/woff2" crossorigin>
+  <!-- La escena se escala antes del primer pintado: sin esto salta al cambiar de sección. -->
+  <script>{ const s = Math.min(innerWidth / 1920, innerHeight / 1050), h = document.documentElement.style; h.setProperty('--escala', s.toFixed(4)); h.setProperty('--ancho', Math.max(1920, innerWidth / s).toFixed(1) + 'px'); }</script>
   <!-- El ?v= obliga al navegador a bajar los archivos nuevos: súbelo cada vez que cambies css o js. -->
-  <link rel="stylesheet" href="css/estilo.css?v=8">
+  <link rel="stylesheet" href="css/estilo.css?v=9">
   <script type="module" src="js/app.js?v=14"></script>
   <!-- Transición entre secciones: si se llega desde la otra, las piezas esperan ocultas (3 s como tope). -->
-  <script>try { const d = JSON.parse(sessionStorage.getItem('estudiofm.transicion')); if (d && Date.now() - d.t < 5000) { document.documentElement.classList.add('llegando'); setTimeout(() => document.documentElement.classList.remove('llegando'), 3000); } } catch {}</script>
-  <link rel="stylesheet" href="css/transicion.css?v=1">
-  <script type="module" src="js/transicion.js?v=1"></script>
+  <script>try { const d = JSON.parse(sessionStorage.getItem('estudiofm.transicion')); if (d && Date.now() - d.t < 5000) { const h = document.documentElement; h.classList.add('llegando'); if (d.r) { h.classList.add('con-vidrio'); for (const k of ['x', 'y', 'width', 'height']) h.style.setProperty('--v-' + k, d.r[k] + 'px'); } setTimeout(() => h.classList.remove('llegando', 'con-vidrio'), 3000); } } catch {}</script>
+  <link rel="stylesheet" href="css/transicion.css?v=3">
+  <script type="module" src="js/transicion.js?v=3"></script>
 </head>
 <body data-sonando="no">
 
@@ -34,8 +37,6 @@
 
 <div class="escena" id="escena">
   <div class="franjas" aria-hidden="true"><i></i><i></i><i></i></div>
-
-  <nav class="secciones" aria-label="Sección"><a href="#" aria-current="page">MÚSICA</a><a href="aprender.html">APRENDER</a></nav>
 
   <main class="cuerpo" id="cuerpo">
     <div class="izquierda">
@@ -92,7 +93,7 @@
           </div>
         </div>
       </div>
-      <div class="placa"><h1>ESTUDIO FM</h1><span class="jp" lang="ja">ステレオ・ラジオ</span><a class="acceso" id="acceso" href="admin.html" hidden>GRABADORA</a></div>
+      <div class="placa"><h1>ESTUDIO FM</h1><span class="jp" lang="ja">ステレオ・ラジオ</span><nav class="secciones" aria-label="Sección"><a href="#" aria-current="page">MÚSICA</a><a href="aprender.html">APRENDER</a></nav><a class="acceso" id="acceso" href="admin.html" hidden>GRABADORA</a></div>
     </div>
 
     <section class="lateral" id="lateral" aria-label="Lo que suena">

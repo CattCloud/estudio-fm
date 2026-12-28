@@ -3,7 +3,10 @@
 .vidrio-viaje i { width: 100%; height: 100%; opacity: 0; background: #EAF6EF; box-shadow: 0 0 30px #BFE6D3; }
 
 /* Recién llegado desde la otra sección: las piezas esperan ocultas a que empiece la entrada.
-   El nombre, el selector y las franjas no se ocultan (en el celular no se mueven). */
-html.llegando :is(.escena) :is(.pletina, .volumen, .ventana, .placa h1, .placa .jp, .acceso, .lcd, .lateral .ficha, .avance, .lateral .teclas, .caja-dial,
+   Las franjas no se ocultan; en el celular tampoco el nombre ni el selector, que no se mueven. */
+html.llegando :is(.escena) :is(.pletina, .volumen, .ventana, .placa h1, .placa .jp, .placa .secciones, .marca .sel, .acceso, .lcd, .lateral .ficha, .avance, .lateral .teclas, .caja-dial,
   .tele, .tubo, .rejilla, .mandos-tv, .marca-tv, .vcr, .ranura, .vfd, .barra-pos, .transporte, .rot-vel, .velocidad, .marca h1, .giro, .pila) { visibility: hidden; }
 html.llegando :is(.aparato) :is(.ventana, .lcd, .ficha, .posicion, .transporte, .modos, .radio > .marco, .tele, .vcr, .suena, .v .carr, .pila) { visibility: hidden; }
+
+/* La pantalla en el sitio donde quedó, pintada desde el primer cuadro (antes de que corra transicion.js). */
+html.con-vidrio::after { content: ""; position: fixed; z-index: 99; left: var(--v-x); top: var(--v-y); width: var(--v-width); height: var(--v-height); border-radius: 20px; background: #08090A; }

@@ -13,7 +13,7 @@ const PIEZAS = movil ? [
   ['.lcd', [1, 0]], ['.ficha', [-1, 0]], ['.posicion', [1, 0]], ['.transporte', [0, 1]], ['.modos', [0, 1]], ['.radio > .marco', [0, 1]],
   ['.vcr', [0, 1]], ['.suena', [1, 0]], ['.v .carr', [1, 0]], ['.pila', [0, 1]],
 ] : [
-  ['.pletina', [-1, 0]], ['.volumen', [-1, 0]], ['.placa h1', [0, 1]], ['.placa .jp', [0, 1]], ['.acceso', [0, 1]],
+  ['.pletina', [-1, 0]], ['.volumen', [-1, 0]], ['.placa h1', [0, 1]], ['.placa .jp', [0, 1]], ['.placa .secciones', [0, 1]], ['.marca .sel', [1, 0]], ['.acceso', [0, 1]],
   ['.lcd', [1, 0]], ['.lateral .ficha', [1, 0]], ['.avance', [1, 0]], ['.lateral .teclas', [1, 0]], ['.caja-dial', [0, 1]],
   ['.vcr', [0, 1]], ['.ranura', [0, 1]], ['.vfd', [0, 1]], ['.barra-pos', [0, 1]], ['.transporte', [0, 1]], ['.rot-vel', [0, 1]], ['.velocidad', [0, 1]],
   ['.marca h1', [1, 0]], ['.giro', [1, 0]], ['.pila', [1, 0]],
@@ -111,6 +111,7 @@ function lista() {
 
 async function llegar(origen) {
   const viajero = origen ? crearVidrio(origen) : null;
+  document.documentElement.classList.remove('con-vidrio');   // lo releva el vidrio de verdad
   await lista();
   await new Promise((ok) => setTimeout(ok, 30));
   const r = vidrioReal();
@@ -149,4 +150,4 @@ function pendiente() {
 }
 const llegada = pendiente();
 if (llegada && !reducido) llegar(llegada.r && DOMRect.fromRect(llegada.r));
-else document.documentElement.classList.remove('llegando');
+else document.documentElement.classList.remove('llegando', 'con-vidrio');
